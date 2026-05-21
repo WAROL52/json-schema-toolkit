@@ -22,6 +22,7 @@
 | 10 | Reset des filtres | **Oui**, bouton inclus par défaut |
 | 11 | Adapters | **Hybride** : wrappers minces autour packages existants + API unifiée |
 | 12 | CLI | **Non**, copy-paste manuel avec doc claire |
+| 13 | Documentation visuelle | **Storybook** (stories pour chaque composant + cas d'usage) |
 
 ---
 
@@ -32,6 +33,9 @@ json-schema-toolkit/
 │
 ├── README.md                          # Guide global : philosophie, installation, exemples
 ├── biome.json                         # Config Biome partagée (copier dans le projet)
+├── .storybook/                        # 📖 Configuration Storybook globale
+│   ├── main.ts                        # Addons, framework (vite + react)
+│   └── preview.ts                     # Décorateurs globaux (ThemeProvider, i18n...)
 │
 ├── core/                              # ⚙️ Moteur headless — zéro dépendance UI/React
 │   ├── index.ts                       # Export de l'API publique du core
@@ -77,7 +81,13 @@ json-schema-toolkit/
     └── AutoFilterBuilder/
         ├── AutoFilterBuilder.tsx      # Composant principal (nuqs)
         ├── FilterResetButton.tsx      # Bouton reset inclus par défaut
+        ├── AutoFilterBuilder.stories.tsx
         └── README.md
+│
+└── stories/                           # 📖 Stories transversales et démos
+    ├── Introduction.mdx               # Page d'accueil Storybook
+    ├── CorePlayground.stories.tsx     # Test interactif du moteur core
+    └── KitchenSink.stories.tsx        # Démo complète : Form + Table + Filter ensemble
 ```
 
 ---
@@ -403,6 +413,18 @@ const nuqsParsers: Record<string, ParserBuilder<unknown>> = {
 npm i -D vitest @vitest/ui typescript biome
 ```
 
+### Storybook
+```bash
+# Initialisation (dans le projet de dev/démo)
+npx storybook@latest init
+
+# Addons recommandés
+npm i -D @storybook/addon-essentials @storybook/addon-a11y @storybook/addon-docs
+
+# Pour les controls liés au JSON Schema
+npm i -D @storybook/addon-controls
+```
+
 ### Adapters
 ```bash
 # Zod
@@ -448,10 +470,16 @@ Phase 3: registry/field-registry.ts → registry/default-mappings.tsx
 
 Phase 4: AutoFormBuilder (le plus complexe — commencer par les types simples, puis récursivité)
          FormFieldWrapper → champs primitifs → object/array → oneOf/anyOf
+         └── Stories Storybook au fil du développement de chaque variant
 
 Phase 5: AutoTableBuilder (colonnes simples → sous-tables → pagination/tri/recherche)
+         └── Stories : table simple, server-side, sous-tables
 
 Phase 6: AutoFilterBuilder (mapping nuqs → debounce → reset)
+         └── Stories : filtres basiques, tous types, reset
+
+Phase 7: Storybook — polish et docs finales
+         CorePlayground → KitchenSink → Introduction.mdx → déploiement Chromatic (optionnel)
 ```
 
 ---
@@ -464,18 +492,21 @@ Phase 6: AutoFilterBuilder (mapping nuqs → debounce → reset)
 4. **Tests unitaires** pour `core/` : 100% coverage requis (c'est le cerveau du projet)
 5. **README.md** obligatoire dans chaque dossier avec commandes d'installation exactes
 6. **Types stricts** : `strict: true` dans `tsconfig.json`, Biome en mode `recommended`
+7. **Story obligatoire** pour chaque composant : au minimum 3 stories (cas simple, cas complexe, edge case)
 
 ---
 
 ## 📋 Checklist de Démarrage
 
 - [ ] Initialiser le projet avec `biome init` et `vitest` configuré
+- [ ] Initialiser Storybook (`npx storybook@latest init`)
 - [ ] Phase 1 : core complet + tests
 - [ ] Phase 2 : adapter Zod en premier (le plus utilisé)
 - [ ] Phase 3 : registre avec mappings shadcn
-- [ ] Phase 4 : AutoFormBuilder — types simples d'abord
-- [ ] Phase 5 : AutoTableBuilder — colonnes plates d'abord
-- [ ] Phase 6 : AutoFilterBuilder — champs string/number d'abord
+- [ ] Phase 4 : AutoFormBuilder — types simples d'abord + stories
+- [ ] Phase 5 : AutoTableBuilder — colonnes plates d'abord + stories
+- [ ] Phase 6 : AutoFilterBuilder — champs string/number d'abord + stories
+- [ ] Phase 7 : Storybook polish — KitchenSink + Introduction.mdx
 - [ ] README global avec exemples copy-paste complets
 
 ---
