@@ -1,0 +1,40 @@
+// =============================================================================
+// JSON Schema Toolkit — Adapters Interface
+// Interface commune pour tous les validateurs (Zod, Valibot, TypeBox).
+// =============================================================================
+
+import type { ValidationResult } from "../core";
+
+/**
+ * Interface que chaque adapter (zod, valibot, typebox) doit implémenter.
+ * N = Type du schéma natif (ex: ZodSchema, GenericSchema...)
+ */
+export interface SchemaAdapter<N = unknown> {
+  /** Nom de l'adapter (ex: "zod", "valibot") */
+  readonly name: string;
+
+  /**
+   * Convertit un JSON Schema brut en schéma natif du validateur.
+   */
+  fromJsonSchema: (schema: object) => N;
+
+  /**
+   * Convertit un schéma natif du validateur en JSON Schema brut.
+   */
+  toJsonSchema: (nativeSchema: N) => object;
+
+  /**
+   * Valide des données contre un schéma natif et retourne un résultat normalisé.
+   */
+  validate: (nativeSchema: N, data: unknown) => ValidationResult;
+}
+
+/**
+ * Types utilitaires pour extraire les erreurs d'une lib spécifique et les normaliser.
+ */
+export type InternalFormatter<E, R = ValidationResult> = (error: E) => R;
+
+// Adapters
+export { zodAdapter } from "./zod";
+export { valibotAdapter } from "./valibot";
+export { typeboxAdapter } from "./typebox";
