@@ -1,8 +1,9 @@
 // =============================================================================
 // Tests — TypeBox Adapter
 // =============================================================================
-import { describe, expect, it } from "vitest";
+
 import { Type } from "@sinclair/typebox";
+import { describe, expect, it } from "vitest";
 import { typeboxAdapter } from "../typebox";
 
 describe("typeboxAdapter", () => {
@@ -31,9 +32,11 @@ describe("typeboxAdapter", () => {
         }),
       });
       // Path JSON Pointer "/settings/theme" -> "settings.theme"
-      const result = typeboxAdapter.validate(schema, { settings: { theme: 123 } });
+      const result = typeboxAdapter.validate(schema, {
+        settings: { theme: 123 },
+      });
       expect(result.success).toBe(false);
-      expect(result.errors![0]?.path).toBe("settings.theme");
+      expect(result.errors?.[0]?.path).toBe("settings.theme");
     });
   });
 });

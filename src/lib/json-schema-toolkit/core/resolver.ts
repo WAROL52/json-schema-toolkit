@@ -16,15 +16,19 @@ function deepClone<T>(value: T): T {
 }
 
 /** Extrait le dictionnaire de définitions du schéma (Draft 7 ou 2020-12) */
-function extractDefinitions(
-  schema: JsonSchema,
-): Record<string, JsonSchema> {
+function extractDefinitions(schema: JsonSchema): Record<string, JsonSchema> {
   // Draft 2020-12 → $defs ; Draft 7 → definitions
-  return (schema.$defs ?? schema.definitions ?? {}) as Record<string, JsonSchema>;
+  return (schema.$defs ?? schema.definitions ?? {}) as Record<
+    string,
+    JsonSchema
+  >;
 }
 
 /** Détecte le draft à partir du $schema URI si non fourni */
-function detectDraft(schema: JsonSchema, hint?: JsonSchemaDraft): JsonSchemaDraft {
+function detectDraft(
+  schema: JsonSchema,
+  hint?: JsonSchemaDraft,
+): JsonSchemaDraft {
   if (hint) return hint;
   const uri = schema.$schema ?? "";
   if (uri.includes("2020-12")) return "draft-2020-12";
@@ -92,14 +96,22 @@ function resolveRefs(
   if (schema.properties) {
     const props: Record<string, JsonSchema> = {};
     for (const [key, propSchema] of Object.entries(schema.properties)) {
-      props[key] = resolveRefs(propSchema as JsonSchema, definitions, resolving);
+      props[key] = resolveRefs(
+        propSchema as JsonSchema,
+        definitions,
+        resolving,
+      );
     }
     resolved.properties = props;
   }
 
   // Items de type array (Draft 7: items object ou array ; Draft 2020-12: prefixItems)
   if (schema.items && !Array.isArray(schema.items)) {
-    resolved.items = resolveRefs(schema.items as JsonSchema, definitions, resolving);
+    resolved.items = resolveRefs(
+      schema.items as JsonSchema,
+      definitions,
+      resolving,
+    );
   }
   if (Array.isArray(schema.items)) {
     resolved.items = schema.items.map((item) =>
@@ -115,7 +127,7 @@ function resolveRefs(
   // Composition
   for (const key of ["allOf", "anyOf", "oneOf"] as const) {
     if (schema[key]) {
-      resolved[key] = schema[key]!.map((sub) =>
+      resolved[key] = schema[key]?.map((sub) =>
         resolveRefs(sub, definitions, resolving),
       );
     }
@@ -125,11 +137,17 @@ function resolveRefs(
     resolved.not = resolveRefs(schema.not, definitions, resolving);
   }
   if (schema.if) resolved.if = resolveRefs(schema.if, definitions, resolving);
-  if (schema.then) resolved.then = resolveRefs(schema.then, definitions, resolving);
-  if (schema.else) resolved.else = resolveRefs(schema.else, definitions, resolving);
+  if (schema.then)
+    // biome-ignore lint/suspicious/noThenProperty: JSON Schema uses 'then' as a property
+    resolved.then = resolveRefs(schema.then, definitions, resolving);
+  if (schema.else)
+    resolved.else = resolveRefs(schema.else, definitions, resolving);
 
   // additionalProperties
-  if (schema.additionalProperties && typeof schema.additionalProperties === "object") {
+  if (
+    schema.additionalProperties &&
+    typeof schema.additionalProperties === "object"
+  ) {
     resolved.additionalProperties = resolveRefs(
       schema.additionalProperties as JsonSchema,
       definitions,
@@ -165,20 +183,33 @@ export function mergeAllOf(schemas: JsonSchema[]): JsonSchema {
     // Required : union des deux tableaux
     if (schema.required) {
       merged.required = [
-        ...new Set([
-          ...(merged.required ?? []),
-          ...schema.required,
-        ]),
+        ...new Set([...(merged.required ?? []), ...schema.required]),
       ];
     }
 
     // Scalaires : type, title, description, format, etc.
     for (const key of [
-      "type", "title", "description", "format", "default",
-      "minimum", "maximum", "minLength", "maxLength", "pattern",
-      "minItems", "maxItems", "uniqueItems", "enum", "const",
-      "x-ui-widget", "x-ui-label", "x-ui-description", "x-ui-order",
-      "x-ui-hidden", "x-ui-readonly",
+      "type",
+      "title",
+      "description",
+      "format",
+      "default",
+      "minimum",
+      "maximum",
+      "minLength",
+      "maxLength",
+      "pattern",
+      "minItems",
+      "maxItems",
+      "uniqueItems",
+      "enum",
+      "const",
+      "x-ui-widget",
+      "x-ui-label",
+      "x-ui-description",
+      "x-ui-order",
+      "x-ui-hidden",
+      "x-ui-readonly",
     ] as const) {
       if (schema[key] !== undefined && merged[key] === undefined) {
         (merged as Record<string, unknown>)[key] = schema[key];
@@ -187,7 +218,8 @@ export function mergeAllOf(schemas: JsonSchema[]): JsonSchema {
 
     // items et prefixItems
     if (schema.items && !merged.items) merged.items = schema.items;
-    if (schema.prefixItems && !merged.prefixItems) merged.prefixItems = schema.prefixItems;
+    if (schema.prefixItems && !merged.prefixItems)
+      merged.prefixItems = schema.prefixItems;
   }
 
   return merged;
@@ -215,7 +247,7 @@ function flattenAllOf(schema: JsonSchema): JsonSchema {
 
   for (const key of ["anyOf", "oneOf"] as const) {
     if (schema[key]) {
-      result[key] = schema[key]!.map(flattenAllOf);
+      result[key] = schema[key]?.map(flattenAllOf);
     }
   }
 

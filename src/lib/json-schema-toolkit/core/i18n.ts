@@ -55,10 +55,7 @@ const localeRegistry: Record<Locale, I18nMessages> = { en, fr };
  * Enregistre un dictionnaire de messages pour une locale personnalisée.
  * Exemple : registerLocale("de", { required: "Dieses Feld ist erforderlich", ... })
  */
-export function registerLocale(
-  locale: Locale,
-  messages: I18nMessages,
-): void {
+export function registerLocale(locale: Locale, messages: I18nMessages): void {
   localeRegistry[locale] = messages;
 }
 

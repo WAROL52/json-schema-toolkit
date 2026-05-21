@@ -34,7 +34,7 @@ export interface SchemaAdapter<N = unknown> {
  */
 export type InternalFormatter<E, R = ValidationResult> = (error: E) => R;
 
+export { typeboxAdapter } from "./typebox";
+export { valibotAdapter } from "./valibot";
 // Adapters
 export { zodAdapter } from "./zod";
-export { valibotAdapter } from "./valibot";
-export { typeboxAdapter } from "./typebox";

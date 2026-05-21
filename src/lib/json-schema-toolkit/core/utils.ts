@@ -121,7 +121,9 @@ export function getEnum(schema: JsonSchema): unknown[] | undefined {
  * Extrait toutes les contraintes de validation en un objet normalisé.
  * Gère la compatibilité Draft 7 (exclusiveMinimum comme boolean) et 2020-12 (nombre).
  */
-export function getConstraints(schema: JsonSchema): FieldConstraints | undefined {
+export function getConstraints(
+  schema: JsonSchema,
+): FieldConstraints | undefined {
   const constraints: FieldConstraints = {};
   let hasConstraint = false;
 
@@ -238,7 +240,9 @@ export function inferTSType(schema: JsonSchema): string {
       return "null";
     case "object": {
       if (!schema.properties) return "Record<string, unknown>";
-      const props = Object.entries(schema.properties as Record<string, JsonSchema>)
+      const props = Object.entries(
+        schema.properties as Record<string, JsonSchema>,
+      )
         .map(([k, v]) => {
           const required = schema.required?.includes(k) ?? false;
           return `${k}${required ? "" : "?"}: ${inferTSType(v)}`;
@@ -268,9 +272,7 @@ export function isNullable(schema: JsonSchema): boolean {
   }
   // anyOf avec { type: "null" }
   if (schema.anyOf) {
-    return schema.anyOf.some(
-      (sub) => (sub as JsonSchema).type === "null",
-    );
+    return schema.anyOf.some((sub) => (sub as JsonSchema).type === "null");
   }
   return false;
 }

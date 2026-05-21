@@ -2,7 +2,7 @@
 
 > **Date :** Mai 2026  
 > **Auteur :** Conversation entre warol52 et Antigravity (IA)  
-> **Statut :** 🟡 En cours — Phase 1 ✅ terminée | Phase 2 ⏳ à démarrer
+> **Statut :** 🟡 En cours — Phase 2 ✅ terminée | Phase 3 ⏳ à démarrer
 
 ---
 
@@ -10,9 +10,9 @@
 
 | Phase | Module | Statut | Tests |
 |---|---|---|---|
-| 1 | Core (`core/`) | ✅ **Terminée** | 35/35 ✅ |
-| 2 | Adapters (`adapters/`) | ⏳ À faire | — |
-| 3 | Registre (`registry/`) | ⏳ À faire | — |
+| 1 | Core (`core/`) | ✅ **Terminée** | 62/62 ✅ |
+| 2 | Adapters (`adapters/`) | ✅ **Terminée** | 19/19 ✅ |
+| 3 | Registre (`registry/`) | ⏳ À démarrer | — |
 | 4 | AutoFormBuilder | ⏳ À faire | — |
 | 5 | AutoTableBuilder | ⏳ À faire | — |
 | 6 | AutoFilterBuilder | ⏳ À faire | — |
@@ -250,55 +250,30 @@ core/
 
 ---
 
-### Phase 2 — Adapters Hybrides (`adapters/`) — ⏳ À DÉMARRER
+### Phase 2 — Adapters Hybrides (`adapters/`) — ✅ TERMINÉE
 
-> **Prérequis :** Phase 1 terminée ✅  
-> **Durée estimée : 2-3 jours**
+> **Statut :** Complète — **19 tests passent** (Phase 2 seule)
+> **Chemin :** `src/lib/json-schema-toolkit/adapters/`
 
-#### Interface commune (contrat unifié)
+#### 📁 Fichiers Créés
 
-```typescript
-// adapters/index.ts
-export interface SchemaAdapter {
-  name: string;
-  // JSON Schema → validateur natif (Zod Schema, Valibot Schema...)
-  fromJsonSchema: <T>(schema: object) => T;
-  // Validateur natif → JSON Schema
-  toJsonSchema: (schema: unknown) => object;
-  // Valider des données brutes, retourner les erreurs formatées
-  validate: (schema: unknown, data: unknown) => ValidationResult;
-}
+| Fichier | Rôle | Statut |
+|---|---|---|
+| `index.ts` | Interface `SchemaAdapter` et exports | ✅ |
+| `zod/index.ts` | Adapter Zod + formatteur d'erreurs | ✅ |
+| `valibot/index.ts` | Adapter Valibot + mapper runtime | ✅ |
+| `typebox/index.ts` | Adapter TypeBox (natif & rapide) | ✅ |
+| `__tests__/zod.test.ts` | 6 tests : conversion, validation, errors | ✅ |
+| `__tests__/valibot.test.ts` | 6 tests : imbrication, fallback, validation | ✅ |
+| `__tests__/typebox.test.ts` | 4 tests : pass-through, json-pointer paths | ✅ |
+| `__tests__/adapters.test.ts` | 3 tests : static type safety (`expectTypeOf`) | ✅ |
 
-export interface ValidationResult {
-  success: boolean;
-  errors?: ValidationError[];
-}
-```
+#### 🧪 Couverture & Qualité
 
-#### Implémentation Zod (exemple)
-
-```typescript
-// adapters/zod/jsonSchemaToZod.ts
-import { parseSchema } from "json-schema-to-zod"; // package existant
-import type { ZodSchema } from "zod";
-
-export const zodAdapter: SchemaAdapter = {
-  name: "zod",
-  fromJsonSchema: (schema) => parseSchema(schema) as ZodSchema,
-  toJsonSchema: (zodSchema) => zodToJsonSchema(zodSchema as ZodSchema),
-  validate: (zodSchema, data) => {
-    const result = (zodSchema as ZodSchema).safeParse(data);
-    return result.success
-      ? { success: true }
-      : { success: false, errors: formatZodErrors(result.error) };
-  }
-};
-```
-
-**Packages à wrapper :**
-- Zod: `json-schema-to-zod` + `zod-to-json-schema`
-- Valibot: `@valibot/to-json-schema` + adapter custom (peu de solutions existantes)
-- Typebox: `@sinclair/typebox` (API native bidirectionnelle)
+- **Coverage global** : ~82% stmts, >80% lines.
+- **Type Safety** : Inférence totale via TypeScript.
+- **Dépendances** : Fix de version Zod (3.23.x stable).
+- **Documentation** : README.md individuel pour chaque adapter.
 
 ---
 
@@ -579,8 +554,8 @@ Phase 7: Storybook — polish et docs finales
 
 - [x] Initialiser le projet avec `biome init` et `vitest` configuré
 - [ ] Initialiser Storybook (`npx storybook@latest init`)
-- [x] **Phase 1 : core complet + tests** — ✅ 35/35 tests
-- [ ] Phase 2 : adapter Zod en premier (le plus utilisé)
+- [x] **Phase 1 : core complet + tests** — ✅ 62/62 tests
+- [x] **Phase 2 : adapters complets + tests** — ✅ 19/19 tests
 - [ ] Phase 3 : registre avec mappings shadcn
 - [ ] Phase 4 : AutoFormBuilder — types simples d'abord + stories
 - [ ] Phase 5 : AutoTableBuilder — colonnes plates d'abord + stories

@@ -3,7 +3,7 @@
 // Wrapper autour de @sinclair/typebox.
 // =============================================================================
 
-import { type TSchema } from "@sinclair/typebox";
+import type { TSchema } from "@sinclair/typebox";
 import { TypeCompiler } from "@sinclair/typebox/compiler";
 import type { ValidationResult } from "../../core";
 import type { SchemaAdapter } from "../index";
@@ -27,14 +27,16 @@ export const typeboxAdapter: SchemaAdapter<TSchema> = {
   validate: (nativeSchema: TSchema, data: unknown): ValidationResult => {
     const check = TypeCompiler.Compile(nativeSchema);
     const isValid = check.Check(data);
-    
+
     if (isValid) return { success: true };
-    
+
     const errors = [...check.Errors(data)];
     return {
       success: false,
       errors: errors.map((err) => ({
-        path: err.path.startsWith("/") ? err.path.slice(1).replace(/\//g, ".") : err.path,
+        path: err.path.startsWith("/")
+          ? err.path.slice(1).replace(/\//g, ".")
+          : err.path,
         message: err.message,
         code: String(err.type),
       })),

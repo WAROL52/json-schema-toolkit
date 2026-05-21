@@ -145,7 +145,12 @@ describe("traverseSchema — arrays", () => {
     const schema: JsonSchema = {
       type: "object",
       properties: {
-        items: { type: "array", items: { type: "number" }, minItems: 1, maxItems: 10 },
+        items: {
+          type: "array",
+          items: { type: "number" },
+          minItems: 1,
+          maxItems: 10,
+        },
       },
     };
     const fields = traverseSchema(resolveSchema(schema));

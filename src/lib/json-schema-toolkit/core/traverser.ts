@@ -121,7 +121,12 @@ function schemaToFieldMeta(
       };
 
       // On crée un FieldMeta temporaire pour la variante et on retourne ses children
-      const variantMeta = schemaToFieldMeta(variantSchema, info.label, path, required);
+      const variantMeta = schemaToFieldMeta(
+        variantSchema,
+        info.label,
+        path,
+        required,
+      );
       return variantMeta.children ?? [];
     });
 
@@ -164,9 +169,7 @@ export function traverseSchema(resolved: ResolvedSchema): FieldMeta[] {
     );
 
     // Tri par uiOrder
-    fields = fields.sort(
-      (a, b) => (a.uiOrder ?? 9999) - (b.uiOrder ?? 9999),
-    );
+    fields = fields.sort((a, b) => (a.uiOrder ?? 9999) - (b.uiOrder ?? 9999));
 
     return fields;
   }

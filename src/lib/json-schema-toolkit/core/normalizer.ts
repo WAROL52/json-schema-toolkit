@@ -4,7 +4,7 @@
 // Détection du discriminant. Zéro dépendance externe.
 // =============================================================================
 
-import type { FieldMeta, JsonSchema } from "./types";
+import type { JsonSchema } from "./types";
 
 // ---------------------------------------------------------------------------
 // Détection du discriminant
@@ -34,7 +34,7 @@ export function detectDiscriminant(
   if (variantProperties.length === 0) return undefined;
 
   const firstVariantProps = variantProperties[0];
-  for (const [propName, propSchema] of firstVariantProps) {
+  for (const [propName, _propSchema] of firstVariantProps) {
     const isConstInAll = variantProperties.every((variantProps) => {
       const match = variantProps.find(([k]) => k === propName);
       return match && (match[1] as JsonSchema).const !== undefined;
@@ -73,7 +73,9 @@ export function getVariantLabel(
   if (schema.title) return schema.title;
 
   if (discriminantKey && schema.properties) {
-    const discriminantProp = (schema.properties as Record<string, JsonSchema>)[discriminantKey];
+    const discriminantProp = (schema.properties as Record<string, JsonSchema>)[
+      discriminantKey
+    ];
     if (discriminantProp?.const !== undefined) {
       return String(discriminantProp.const);
     }

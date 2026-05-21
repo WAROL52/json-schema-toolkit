@@ -1,8 +1,9 @@
 // =============================================================================
 // Tests — Valibot Adapter
 // =============================================================================
-import { describe, expect, it } from "vitest";
+
 import * as v from "valibot";
+import { describe, expect, it } from "vitest";
 import { valibotAdapter } from "../valibot";
 
 describe("valibotAdapter", () => {
@@ -23,10 +24,10 @@ describe("valibotAdapter", () => {
           user: {
             type: "object",
             properties: {
-              active: { type: "boolean" }
-            }
-          }
-        }
+              active: { type: "boolean" },
+            },
+          },
+        },
       };
       const native = valibotAdapter.fromJsonSchema(schema);
       const res = v.safeParse(native, { user: { active: true } });
@@ -34,7 +35,9 @@ describe("valibotAdapter", () => {
     });
 
     it("fallback sur v.any()", () => {
-      const native = valibotAdapter.fromJsonSchema({ type: "tuple" } as any) as any;
+      const native = valibotAdapter.fromJsonSchema({
+        type: "tuple",
+      } as any) as any;
       expect(native.type).toBe("any");
     });
   });
@@ -50,7 +53,7 @@ describe("valibotAdapter", () => {
   describe("validate", () => {
     it("formate les erreurs de path", () => {
       const schema = v.object({
-        list: v.array(v.string())
+        list: v.array(v.string()),
       });
       const result = valibotAdapter.validate(schema, { list: [123] });
       expect(result.success).toBe(false);

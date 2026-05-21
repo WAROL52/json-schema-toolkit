@@ -1,11 +1,16 @@
 // =============================================================================
 // Type Testing — Adapters
 // =============================================================================
+
+import type { TSchema } from "@sinclair/typebox";
 import { describe, expectTypeOf, it } from "vitest";
-import { type ZodSchema } from "zod";
-import * as v from "valibot";
-import { type TSchema } from "@sinclair/typebox";
-import { zodAdapter, valibotAdapter, typeboxAdapter, type SchemaAdapter } from "../index";
+import type { ZodSchema } from "zod";
+import {
+  type SchemaAdapter,
+  typeboxAdapter,
+  valibotAdapter,
+  zodAdapter,
+} from "../index";
 
 describe("Adapters Type Safety", () => {
   it("zodAdapter doit respecter SchemaAdapter<ZodSchema>", () => {

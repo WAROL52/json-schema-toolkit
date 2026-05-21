@@ -72,8 +72,14 @@ describe("detectDiscriminant", () => {
 
   it("détecte automatiquement le discriminant via const unique", () => {
     const variants: JsonSchema[] = [
-      { type: "object", properties: { kind: { const: "cat" }, name: { type: "string" } } },
-      { type: "object", properties: { kind: { const: "dog" }, name: { type: "string" } } },
+      {
+        type: "object",
+        properties: { kind: { const: "cat" }, name: { type: "string" } },
+      },
+      {
+        type: "object",
+        properties: { kind: { const: "dog" }, name: { type: "string" } },
+      },
     ];
     expect(detectDiscriminant({}, variants)).toBe("kind");
   });
@@ -89,7 +95,9 @@ describe("detectDiscriminant", () => {
 
 describe("getVariantLabel", () => {
   it("utilise title si présent", () => {
-    expect(getVariantLabel({ title: "My Variant" }, undefined, 0)).toBe("My Variant");
+    expect(getVariantLabel({ title: "My Variant" }, undefined, 0)).toBe(
+      "My Variant",
+    );
   });
 
   it("utilise la valeur const du discriminant", () => {
@@ -108,8 +116,16 @@ describe("normalizeUnion", () => {
   it("retourne autant de VariantInfo que de variantes", () => {
     const parent: JsonSchema = {};
     const variants: JsonSchema[] = [
-      { title: "Option A", type: "object", properties: { a: { type: "string" } } },
-      { title: "Option B", type: "object", properties: { b: { type: "number" } } },
+      {
+        title: "Option A",
+        type: "object",
+        properties: { a: { type: "string" } },
+      },
+      {
+        title: "Option B",
+        type: "object",
+        properties: { b: { type: "number" } },
+      },
     ];
     const infos = normalizeUnion(parent, variants);
     expect(infos).toHaveLength(2);

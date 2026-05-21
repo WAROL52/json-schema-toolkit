@@ -32,9 +32,9 @@ describe("zodAdapter", () => {
 
     it("fallback sur z.any() en cas d'erreur de parsing", () => {
       // On passe un schéma qui va forcer une erreur
-      const zodSchema = zodAdapter.fromJsonSchema({ 
-        type: "object", 
-        properties: { a: { $ref: "invalid" } } 
+      const zodSchema = zodAdapter.fromJsonSchema({
+        type: "object",
+        properties: { a: { $ref: "invalid" } },
       } as any);
       expect(zodSchema).toBeDefined();
     });

@@ -36,11 +36,11 @@ export const zodAdapter: SchemaAdapter<ZodSchema> = {
     // Malheureusement json-schema-to-zod est principalement un générateur de code.
     // Pour une conversion RUNTIME, on pourrait utiliser ajv ou une autre approche,
     // mais le plan spécifiait ces libs.
-    
-    // Alternative: Puisque json-schema-to-zod est lourd pour le runtime, 
+
+    // Alternative: Puisque json-schema-to-zod est lourd pour le runtime,
     // on va implémenter un mini-parser ou utiliser une approche plus directe.
     // Mais restons sur le plan : wrap le résultat de parseSchema (qui est du code JS).
-    
+
     try {
       const code = parseSchema(schema);
       // Sécurité : c'est du code généré par une lib fiable, mais eval reste eval.

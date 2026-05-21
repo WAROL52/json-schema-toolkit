@@ -2,6 +2,7 @@
 // Tests — utils.ts
 // =============================================================================
 import { describe, expect, it } from "vitest";
+import type { JsonSchema } from "../types";
 import {
   getConstraints,
   getEnum,
@@ -10,7 +11,6 @@ import {
   inferTSType,
   isNullable,
 } from "../utils";
-import type { JsonSchema } from "../types";
 
 describe("getType", () => {
   it("déduit 'string' pour un enum sans type", () => {
@@ -36,7 +36,9 @@ describe("getLabel", () => {
   });
 
   it("donne priorité à x-ui-label sur title", () => {
-    expect(getLabel({ title: "Titre", "x-ui-label": "Label UI" }, "name")).toBe("Label UI");
+    expect(getLabel({ title: "Titre", "x-ui-label": "Label UI" }, "name")).toBe(
+      "Label UI",
+    );
   });
 
   it("formate le name proprement en dernier recours", () => {
@@ -92,7 +94,9 @@ describe("inferTSType", () => {
   });
 
   it("infère les tableaux", () => {
-    expect(inferTSType({ type: "array", items: { type: "string" } })).toBe("string[]");
+    expect(inferTSType({ type: "array", items: { type: "string" } })).toBe(
+      "string[]",
+    );
   });
 });
 
@@ -102,7 +106,9 @@ describe("isNullable", () => {
   });
 
   it("détecte null dans anyOf", () => {
-    expect(isNullable({ anyOf: [{ type: "string" }, { type: "null" }] })).toBe(true);
+    expect(isNullable({ anyOf: [{ type: "string" }, { type: "null" }] })).toBe(
+      true,
+    );
   });
 
   it("retourne false si pas de null", () => {

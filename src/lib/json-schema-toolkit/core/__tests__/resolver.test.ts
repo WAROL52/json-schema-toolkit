@@ -33,7 +33,9 @@ describe("resolveSchema — $ref resolution", () => {
     const userProp = result.root.properties?.user as JsonSchema;
 
     expect(userProp?.type).toBe("object");
-    expect((userProp?.properties as Record<string, JsonSchema>)?.name?.type).toBe("string");
+    expect(
+      (userProp?.properties as Record<string, JsonSchema>)?.name?.type,
+    ).toBe("string");
     expect(userProp?.required).toContain("name");
   });
 
@@ -58,7 +60,9 @@ describe("resolveSchema — $ref resolution", () => {
     const addressProp = result.root.properties?.address as JsonSchema;
 
     expect(addressProp?.type).toBe("object");
-    expect((addressProp?.properties as Record<string, JsonSchema>)?.city?.type).toBe("string");
+    expect(
+      (addressProp?.properties as Record<string, JsonSchema>)?.city?.type,
+    ).toBe("string");
   });
 
   it("ne boucle pas sur une référence circulaire", () => {
@@ -135,8 +139,16 @@ describe("resolveSchema — allOf flattening", () => {
   it("ne duplique pas les entrées required", () => {
     const schema: JsonSchema = {
       allOf: [
-        { type: "object", properties: { a: { type: "string" } }, required: ["a"] },
-        { type: "object", properties: { b: { type: "string" } }, required: ["a", "b"] },
+        {
+          type: "object",
+          properties: { a: { type: "string" } },
+          required: ["a"],
+        },
+        {
+          type: "object",
+          properties: { b: { type: "string" } },
+          required: ["a", "b"],
+        },
       ],
     };
 
@@ -153,7 +165,11 @@ describe("mergeAllOf", () => {
   it("fusionne title du premier schéma qui le définit", () => {
     const merged = mergeAllOf([
       { type: "object", properties: { a: { type: "string" } } },
-      { type: "object", title: "My Schema", properties: { b: { type: "number" } } },
+      {
+        type: "object",
+        title: "My Schema",
+        properties: { b: { type: "number" } },
+      },
     ]);
     expect(merged.title).toBe("My Schema");
   });
