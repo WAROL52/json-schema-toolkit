@@ -2,7 +2,21 @@
 
 > **Date :** Mai 2026  
 > **Auteur :** Conversation entre warol52 et Antigravity (IA)  
-> **Statut :** Validé après session de questions techniques
+> **Statut :** 🟡 En cours — Phase 1 ✅ terminée | Phase 2 ⏳ à démarrer
+
+---
+
+## 📊 Tableau de Bord des Phases
+
+| Phase | Module | Statut | Tests |
+|---|---|---|---|
+| 1 | Core (`core/`) | ✅ **Terminée** | 35/35 ✅ |
+| 2 | Adapters (`adapters/`) | ⏳ À faire | — |
+| 3 | Registre (`registry/`) | ⏳ À faire | — |
+| 4 | AutoFormBuilder | ⏳ À faire | — |
+| 5 | AutoTableBuilder | ⏳ À faire | — |
+| 6 | AutoFilterBuilder | ⏳ À faire | — |
+| 7 | Storybook polish | ⏳ À faire | — |
 
 ---
 
@@ -94,9 +108,67 @@ json-schema-toolkit/
 
 ## 🗺️ Plan d'Implémentation par Phases
 
-### Phase 1 — Moteur Core (`core/`)
-**Durée estimée : 3-5 jours**  
-**Priorité : CRITIQUE — tout depend de cette brique**
+### Phase 1 — Moteur Core (`core/`) — ✅ TERMINÉE
+
+> **Statut :** Complète — **35 tests passent** (0 échec)
+> **Chemin :** `src/lib/json-schema-toolkit/core/`
+
+#### 📁 Fichiers Créés
+
+| Fichier | Rôle | Statut |
+|---|---|---|
+| `types.ts` | Tous les types TS partagés | ✅ |
+| `resolver.ts` | Résolution `$ref` + fusion `allOf` | ✅ |
+| `normalizer.ts` | Détection discriminant, normalisation `oneOf/anyOf` | ✅ |
+| `traverser.ts` | Conversion `ResolvedSchema → FieldMeta[]` | ✅ |
+| `utils.ts` | Fonctions pures d'extraction de métadonnées | ✅ |
+| `i18n.ts` | Messages d'erreur FR + EN + `registerLocale()` | ✅ |
+| `index.ts` | Point d'entrée public, tous les exports | ✅ |
+| `core.md` | Documentation autonome du module | ✅ |
+| `__tests__/resolver.test.ts` | 9 tests : `$ref`, `allOf`, drafts | ✅ |
+| `__tests__/traverser.test.ts` | 11 tests : primitifs, objets, arrays, unions, paths | ✅ |
+| `__tests__/normalizer.test.ts` | 15 tests : unions, discriminants, labels | ✅ |
+
+#### 🧪 Résultats des Tests (Vitest)
+
+```
+✓ resolver.test.ts    (9 tests)  31ms
+✓ traverser.test.ts  (11 tests)  45ms
+✓ normalizer.test.ts (15 tests)  -- ms
+
+Test Files  3 passed (3)
+     Tests  35 passed (35)
+  Duration  ~800ms
+```
+
+#### ✅ Fonctionnalités Couvertes
+
+| Feature | Implémentée | Testée |
+|---|---|---|
+| `$ref` local (`#/$defs/`) — Draft 2020-12 | ✅ | ✅ |
+| `$ref` local (`#/definitions/`) — Draft 7 | ✅ | ✅ |
+| Référence circulaire (protection anti-boucle) | ✅ | ✅ |
+| Auto-détection du draft via `$schema` | ✅ | ✅ |
+| Fusion `allOf` (properties + required) | ✅ | ✅ |
+| Traversal primitifs (string, number, boolean) | ✅ | ✅ |
+| Traversal objets imbriqués (children + paths) | ✅ | ✅ |
+| Traversal arrays (itemMeta, contraintes) | ✅ | ✅ |
+| Unions `oneOf`/`anyOf` → variants | ✅ | ✅ |
+| Détection discriminant (explicite + auto) | ✅ | ✅ |
+| Labels auto-générés (camelCase → "Camel Case") | ✅ | ✅ |
+| Tri par `x-ui-order` | ✅ | ✅ |
+| Contraintes de validation (`min`, `max`, `pattern`…) | ✅ | ✅ |
+| `getFieldMeta(resolved, path)` lookup par path | ✅ | ✅ |
+| i18n FR + EN, `registerLocale()` custom | ✅ | ✅ |
+| `inferTSType()` génération de types TS | ✅ | — |
+
+#### ⚠️ Points à Garder en Tête
+
+- Les `$ref` **externes** (URL HTTP) ne sont **pas résolus** — hors scope intentionnel.
+- `if/then/else` : les nœuds sont passés tels quels dans `resolvedSchema`, sans traversal dédié.
+- Le `prefixItems` (Draft 2020-12, tuples) est supporté via le premier item uniquement.
+
+---
 
 #### 1.1 `types.ts` — Définir les contrats TypeScript
 
@@ -173,8 +245,10 @@ core/
 
 ---
 
-### Phase 2 — Adapters Hybrides (`adapters/`)
-**Durée estimée : 2-3 jours**
+### Phase 2 — Adapters Hybrides (`adapters/`) — ⏳ À DÉMARRER
+
+> **Prérequis :** Phase 1 terminée ✅  
+> **Durée estimée : 2-3 jours**
 
 #### Interface commune (contrat unifié)
 
@@ -496,11 +570,11 @@ Phase 7: Storybook — polish et docs finales
 
 ---
 
-## 📋 Checklist de Démarrage
+## 📋 Checklist de Progression
 
-- [ ] Initialiser le projet avec `biome init` et `vitest` configuré
+- [x] Initialiser le projet avec `biome init` et `vitest` configuré
 - [ ] Initialiser Storybook (`npx storybook@latest init`)
-- [ ] Phase 1 : core complet + tests
+- [x] **Phase 1 : core complet + tests** — ✅ 35/35 tests
 - [ ] Phase 2 : adapter Zod en premier (le plus utilisé)
 - [ ] Phase 3 : registre avec mappings shadcn
 - [ ] Phase 4 : AutoFormBuilder — types simples d'abord + stories
@@ -508,6 +582,74 @@ Phase 7: Storybook — polish et docs finales
 - [ ] Phase 6 : AutoFilterBuilder — champs string/number d'abord + stories
 - [ ] Phase 7 : Storybook polish — KitchenSink + Introduction.mdx
 - [ ] README global avec exemples copy-paste complets
+
+---
+
+---
+
+## 🚀 Guide de Démarrage — Phase 2 (Adapters)
+
+### Ce qu'il faut savoir avant de commencer
+
+La Phase 2 implémenter des **wrappers minces** autour de packages existants avec une **interface commune `SchemaAdapter`**.
+
+### Commandes à lancer
+
+```bash
+# Installler les packages nécessaires
+pnpm add zod json-schema-to-zod zod-to-json-schema
+pnpm add valibot @valibot/to-json-schema
+pnpm add @sinclair/typebox
+```
+
+### Fichiers à créer dans l'ordre
+
+```
+src/lib/json-schema-toolkit/
+└── adapters/
+    ├── index.ts                    # 1. Interface SchemaAdapter + types ValidationResult
+    ├── zod/
+    │   ├── jsonSchemaToZod.ts      # 2. Wrapper json-schema-to-zod
+    │   ├── zodToJsonSchema.ts      # 3. Wrapper zod-to-json-schema
+    │   ├── zodAdapter.ts           # 4. Objet zodAdapter complet (fromJsonSchema + validate)
+    │   └── README.md
+    ├── valibot/
+    │   ├── jsonSchemaToValibot.ts  # 5.
+    │   ├── valibotToJsonSchema.ts  # 6.
+    │   ├── valibotAdapter.ts       # 7.
+    │   └── README.md
+    └── typebox/
+        ├── jsonSchemaToTypebox.ts  # 8.
+        ├── typeboxToJsonSchema.ts  # 9.
+        ├── typeboxAdapter.ts       # 10.
+        └── README.md
+```
+
+### Interface à respecter (`adapters/index.ts`)
+
+```typescript
+import type { ValidationResult } from "../core";
+
+export interface SchemaAdapter {
+  name: string;
+  // JSON Schema → validateur natif de la lib
+  fromJsonSchema: (schema: object) => unknown;
+  // Validateur natif → JSON Schema
+  toJsonSchema: (nativeSchema: unknown) => object;
+  // Valider des données et retourner les erreurs formatées
+  validate: (nativeSchema: unknown, data: unknown) => ValidationResult;
+}
+```
+
+### Tests à écrire (fichiers `__tests__/`)
+
+- `zod.adapter.test.ts` : roundtrip JSON Schema → Zod → JSON Schema, validation erreurs
+- `valibot.adapter.test.ts` : idem Valibot
+- `typebox.adapter.test.ts` : idem TypeBox
+
+### Règle clé
+
+> Les adapters NE doivent PAS importer depuis `components/` ou `registry/`. Ils peuvent importer depuis `core/` pour les types uniquement.
 
 ---
 
