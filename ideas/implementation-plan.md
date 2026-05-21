@@ -128,17 +128,21 @@ json-schema-toolkit/
 | `__tests__/resolver.test.ts` | 9 tests : `$ref`, `allOf`, drafts | ✅ |
 | `__tests__/traverser.test.ts` | 11 tests : primitifs, objets, arrays, unions, paths | ✅ |
 | `__tests__/normalizer.test.ts` | 15 tests : unions, discriminants, labels | ✅ |
+| `__tests__/utils.test.ts` | 18 tests : inférence, labels, contraintes | ✅ |
+| `__tests__/i18n.test.ts` | 5 tests : fr, en, overrides | ✅ |
 
 #### 🧪 Résultats des Tests (Vitest)
 
 ```
-✓ resolver.test.ts    (9 tests)  31ms
-✓ traverser.test.ts  (11 tests)  45ms
-✓ normalizer.test.ts (15 tests)  -- ms
+✓ resolver.test.ts    (9 tests)
+✓ traverser.test.ts  (11 tests)
+✓ normalizer.test.ts (15 tests)
+✓ utils.test.ts      (18 tests)
+✓ i18n.test.ts        (5 tests)
 
-Test Files  3 passed (3)
-     Tests  35 passed (35)
-  Duration  ~800ms
+Test Files  5 passed (5)
+     Tests  58 passed (58)
+  Duration  ~500ms
 ```
 
 #### ✅ Fonctionnalités Couvertes
@@ -155,12 +159,13 @@ Test Files  3 passed (3)
 | Traversal arrays (itemMeta, contraintes) | ✅ | ✅ |
 | Unions `oneOf`/`anyOf` → variants | ✅ | ✅ |
 | Détection discriminant (explicite + auto) | ✅ | ✅ |
-| Labels auto-générés (camelCase → "Camel Case") | ✅ | ✅ |
+| Labels auto-générés (user_id → "User Id") | ✅ | ✅ |
 | Tri par `x-ui-order` | ✅ | ✅ |
 | Contraintes de validation (`min`, `max`, `pattern`…) | ✅ | ✅ |
 | `getFieldMeta(resolved, path)` lookup par path | ✅ | ✅ |
 | i18n FR + EN, `registerLocale()` custom | ✅ | ✅ |
-| `inferTSType()` génération de types TS | ✅ | — |
+| `inferTSType()` génération de types TS | ✅ | ✅ |
+| `isNullable()` détection des types nullables | ✅ | ✅ |
 
 #### ⚠️ Points à Garder en Tête
 

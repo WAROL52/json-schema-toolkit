@@ -77,11 +77,14 @@ export function getLabel(schema: JsonSchema, name: string): string {
   }
   if (schema.title) return schema.title;
 
-  // Capitalisation du nom : "firstName" → "First Name"
+  // Capitalisation du nom : "firstName" → "First Name", "user_id" → "User Id"
   return name
     .replace(/([A-Z])/g, " $1")
     .replace(/_/g, " ")
-    .replace(/^./, (c) => c.toUpperCase())
+    .split(" ")
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ")
     .trim();
 }
 

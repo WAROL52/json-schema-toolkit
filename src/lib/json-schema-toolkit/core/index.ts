@@ -24,6 +24,17 @@ export { mergeAllOf, resolveSchema } from "./resolver";
 // Traverser
 export { getFieldMeta, traverseSchema } from "./traverser";
 
+// Guards & Assertions
+export {
+  assertFieldMeta,
+  isFieldArray,
+  isFieldEnum,
+  isFieldObject,
+  isFieldPrimitive,
+  isFieldUnion,
+  isJsonSchema,
+} from "./guards";
+
 // Normalizer
 export {
   detectDiscriminant,
