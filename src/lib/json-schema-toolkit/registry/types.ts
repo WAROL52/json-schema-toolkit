@@ -7,7 +7,7 @@ import type { FieldMeta } from "../core/types";
 /**
  * Props de base pour tout composant de champ enregistré.
  */
-export interface FieldComponentProps<T = unknown> {
+export type FieldComponentProps<T = unknown, P = object> = {
   /** Métadonnées normalisées du champ. */
   field: FieldMeta;
   /** Valeur actuelle. */
@@ -24,12 +24,14 @@ export interface FieldComponentProps<T = unknown> {
   id: string;
   /** Classes CSS additionnelles. */
   className?: string;
-}
+} & P;
 
 /**
  * Type d'un composant de rendu pour le registre.
  */
-export type FieldComponent = React.ComponentType<FieldComponentProps<any>>;
+export type FieldComponent<T = any, P = any> = React.ComponentType<
+  FieldComponentProps<T, P>
+>;
 
 /**
  * Sélecteur pour trouver un composant dans le registre.

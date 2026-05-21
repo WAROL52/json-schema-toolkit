@@ -20,4 +20,12 @@ describe("Registry Type Safety", () => {
     expectTypeOf<Props>().toHaveProperty("id");
     expectTypeOf<Props>().toHaveProperty("className");
   });
+
+  it("FieldComponentProps doit accepter des props additionnelles via P", () => {
+    type CustomProps = { customLabel: string };
+    type Props = FieldComponentProps<string, CustomProps>;
+
+    expectTypeOf<Props>().toHaveProperty("customLabel");
+    expectTypeOf<Props["customLabel"]>().toBeString();
+  });
 });
