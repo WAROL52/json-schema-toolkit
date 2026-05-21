@@ -10,6 +10,8 @@ import type { FieldMeta } from "../core/types";
 export type FieldComponentProps<T = unknown, P = object> = {
   /** Métadonnées normalisées du champ. */
   field: FieldMeta;
+  /** Label affiché. */
+  label?: string;
   /** Valeur actuelle. */
   value: T;
   /** Callback de changement. */

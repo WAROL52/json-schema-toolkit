@@ -2,7 +2,7 @@
 
 > **Date :** Mai 2026  
 > **Auteur :** Conversation entre warol52 et Antigravity (IA)  
-> **Statut :** 🟡 En cours — Phase 3 ✅ terminée | Phase 4 ⏳ à démarrer
+> **Statut :** 🟡 En cours — Phase 4 ✅ terminée | Phase 5 ⏳ à démarrer
 
 ---
 
@@ -13,7 +13,8 @@
 | 1 | Core (`core/`) | ✅ **Terminée** | 62/62 ✅ |
 | 2 | Adapters (`adapters/`) | ✅ **Terminée** | 19/19 ✅ |
 | 3 | Registre (`registry/`) | ✅ **Terminée** | 11/11 ✅ |
-| 4 | AutoFormBuilder | ⏳ À démarrer | — |
+| 4 | AutoFormBuilder | ✅ **Terminée** | 8/8 ✅ |
+| 5 | AutoTableBuilder | ⏳ À faire | — |
 | 5 | AutoTableBuilder | ⏳ À faire | — |
 | 6 | AutoFilterBuilder | ⏳ À faire | — |
 | 7 | Storybook polish | ⏳ À faire | — |
@@ -557,7 +558,7 @@ Phase 7: Storybook — polish et docs finales
 - [x] **Phase 1 : core complet + tests** — ✅ 62/62 tests
 - [x] **Phase 2 : adapters complets + tests** — ✅ 19/19 tests
 - [x] **Phase 3 : registre complet + tests** — ✅ 11/11 tests
-- [ ] Phase 4 : AutoFormBuilder — types simples d'abord + stories
+- [x] **Phase 4 : AutoFormBuilder complet + tests** — ✅ 8/8 tests
 - [ ] Phase 5 : AutoTableBuilder — colonnes plates d'abord + stories
 - [ ] Phase 6 : AutoFilterBuilder — champs string/number d'abord + stories
 - [ ] Phase 7 : Storybook polish — KitchenSink + Introduction.mdx

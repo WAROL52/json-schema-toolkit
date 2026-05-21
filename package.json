@@ -15,6 +15,8 @@
   "dependencies": {
     "@base-ui/react": "^1.5.0",
     "@sinclair/typebox": "^0.34.49",
+    "@tanstack/react-form": "^1.32.0",
+    "@tanstack/zod-form-adapter": "^0.42.1",
     "@valibot/to-json-schema": "^1.7.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -33,12 +35,17 @@
   "devDependencies": {
     "@biomejs/biome": "2.2.0",
     "@tailwindcss/postcss": "^4",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.2",
+    "@testing-library/user-event": "^14.6.1",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6.0.2",
     "@vitest/coverage-v8": "^4.1.7",
     "@vitest/ui": "^4.1.7",
     "babel-plugin-react-compiler": "1.0.0",
+    "jsdom": "^29.1.1",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "^4.1.7"
