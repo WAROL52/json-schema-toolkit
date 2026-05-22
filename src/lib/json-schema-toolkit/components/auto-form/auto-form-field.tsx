@@ -19,7 +19,8 @@ export const AutoFormField: React.FC<AutoFormFieldProps> = ({
   adapter,
   registry = defaultRegistry,
 }) => {
-  const { path, label, description, uiHidden, resolvedSchema } = fieldMeta;
+  const { path, label, description, uiHidden, resolvedSchema, placeholder } =
+    fieldMeta;
 
   if (uiHidden) return null;
 
@@ -66,7 +67,7 @@ export const AutoFormField: React.FC<AutoFormFieldProps> = ({
             disabled={fieldMeta.uiReadonly}
             className={fieldMeta.uiReadonly ? "opacity-50" : ""}
             label={label}
-            placeholder={description}
+            placeholder={placeholder}
           />
         </div>
       )}

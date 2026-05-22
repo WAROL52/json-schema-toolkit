@@ -8,32 +8,65 @@ import { FieldRegistry } from "@/lib/json-schema-toolkit/registry/field-registry
 import { setupStandardRegistry } from "@/lib/json-schema-toolkit/registry/standard-registry";
 import { Button } from "@/components/ui/button";
 import z from "zod";
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 
 // 1. Définition du registre UI personnalisé pour la démo avec styles Tailwind simples
 const myRegistry = new FieldRegistry();
 
 setupStandardRegistry(myRegistry, {
-  Input: ({ field, error, onChange, id, value }) => (
-    <div className="flex flex-col space-y-1 mb-4">
-      <label className="text-sm font-semibold" htmlFor={id}>
-        {field.label || field.name}
-      </label>
-      <input
-        id={id}
-        className="px-3 py-2 border rounded-md text-sm focus:ring-2 focus:ring-ring outline-none"
-        type="text"
-        name={field.name}
-        value={value ? String(value) : ""}
-        onChange={(e) => onChange(e.target.value)}
-      />
-      {field.description && (
-        <span className="text-muted-foreground text-xs">
-          {field.description}
-        </span>
-      )}
-      {error ? <span className="text-destructive text-xs">{error}</span> : null}
-    </div>
-  ),
+  Input: ({
+    field,
+    error,
+    onChange,
+    id,
+    value,
+    label,
+    className,
+    disabled,
+    placeholder,
+  }) => {
+    const invalid = !!error;
+    const fieldProps = {
+      "data-invalid": invalid,
+      "aria-invalid": invalid,
+    };
+    return (
+      <Field
+        {...fieldProps}
+        className={cn("gap-2 flex-wrap", className)}
+        orientation={"vertical"}
+      >
+        <FieldLabel htmlFor={id} {...fieldProps}>
+          {label || field.label || field.name}
+        </FieldLabel>
+        <Input
+          id={id}
+          type="text"
+          name={field.name}
+          value={value ? String(value) : ""}
+          onChange={(e) => onChange(e.target.value)}
+          disabled={disabled}
+          placeholder={placeholder}
+          {...fieldProps}
+        />
+        <div className="basis-full">
+          {error ? <FieldError>{error}</FieldError> : null}
+          {field.description && (
+            <FieldDescription className=" text-xs">
+              {field.description}
+            </FieldDescription>
+          )}
+        </div>
+      </Field>
+    );
+  },
   Checkbox: ({ field, error, onChange, id, value }) => (
     <div className="flex items-center space-x-2 mb-4">
       <input
@@ -79,13 +112,19 @@ const profileSchema: JsonSchema = {
     username: {
       type: "string",
       title: "Nom d'utilisateur",
-      description: "Minimum 3 caractères.",
+      description:
+        "Le nom d'utilisateur doit comporter au moins 3 caractères pour être valide.",
+      "x-ui-placeholder": "Entrez votre nom d'utilisateur",
       minLength: 3,
     },
     email: {
       type: "string",
       title: "Adresse Email",
       format: "email",
+      "x-ui-order": 2,
+      "x-ui-placeholder": "Entrez votre adresse email",
+      description:
+        "L'email doit être au format valide (ex: example@domain.com)",
     },
     age: {
       type: "number",
@@ -142,16 +181,18 @@ const zodSchema = z.object({
   email: z.string().email("Email invalide"),
   age: z.number().min(18, "Vous devez être majeur"),
   subscribeNewsletter: z.boolean().optional(),
-  options: z.object({
-    theme: z.enum(["dark", "light", "system"]).default("system"),
-    notifications: z.boolean().default(true),
-    preferences: z
-      .object({
-        receiveEmails: z.boolean().default(true),
-        darkModeIntensity: z.number().min(0).max(100).default(50),
-      })
-      .optional(),
-  }),
+  options: z
+    .object({
+      theme: z.enum(["dark", "light", "system"]).default("system"),
+      notifications: z.boolean().default(true),
+      preferences: z
+        .object({
+          receiveEmails: z.boolean().default(true),
+          darkModeIntensity: z.number().min(0).max(100).default(50),
+        })
+        .optional(),
+    })
+    .describe("Options de configuration avancées"),
 });
 
 const zodAdapterSchema = zodAdapter.toJsonSchema(zodSchema);
