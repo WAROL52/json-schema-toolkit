@@ -7,65 +7,65 @@ import { zodAdapter } from "@/lib/json-schema-toolkit/adapters/zod";
 import { FieldRegistry } from "@/lib/json-schema-toolkit/registry/field-registry";
 import { setupStandardRegistry } from "@/lib/json-schema-toolkit/registry/standard-registry";
 import { Button } from "@/components/ui/button";
+import z from "zod";
 
 // 1. Définition du registre UI personnalisé pour la démo avec styles Tailwind simples
 const myRegistry = new FieldRegistry();
 
 setupStandardRegistry(myRegistry, {
-  Input: ({ field, meta }) => (
+  Input: ({ field, error, onChange, id, value }) => (
     <div className="flex flex-col space-y-1 mb-4">
-      <label className="text-sm font-semibold">{meta.title || meta.name}</label>
+      <label className="text-sm font-semibold" htmlFor={id}>
+        {field.label || field.name}
+      </label>
       <input
+        id={id}
         className="px-3 py-2 border rounded-md text-sm focus:ring-2 focus:ring-ring outline-none"
         type="text"
         name={field.name}
-        value={field.state.value || ""}
-        onChange={(e) => field.handleChange(e.target.value)}
+        value={value ? String(value) : ""}
+        onChange={(e) => onChange(e.target.value)}
       />
-      {field.state.meta.errors?.length ? (
-        <span className="text-destructive text-xs">
-          {field.state.meta.errors[0]?.toString()}
+      {field.description && (
+        <span className="text-muted-foreground text-xs">
+          {field.description}
         </span>
-      ) : null}
-      {meta.description && (
-        <span className="text-muted-foreground text-xs">{meta.description}</span>
       )}
+      {error ? <span className="text-destructive text-xs">{error}</span> : null}
     </div>
   ),
-  NumberInput: ({ field, meta }) => (
-    <div className="flex flex-col space-y-1 mb-4">
-      <label className="text-sm font-semibold">{meta.title || meta.name}</label>
+  Checkbox: ({ field, error, onChange, id, value }) => (
+    <div className="flex items-center space-x-2 mb-4">
       <input
+        id={id}
+        className="w-4 h-4 text-primary rounded"
+        type="checkbox"
+        checked={value || false}
+        onChange={(e) => onChange(e.target.checked)}
+      />
+      <label htmlFor={id} className="text-sm font-semibold">
+        {field.label || field.name}
+      </label>
+    </div>
+  ),
+  NumberInput: ({ field, error, onChange, id, value }) => (
+    <div className="flex flex-col space-y-1 mb-4">
+      <label className="text-sm font-semibold" htmlFor={id}>
+        {field.label || field.name}
+      </label>
+      <input
+        id={id}
         className="px-3 py-2 border rounded-md text-sm focus:ring-2 focus:ring-ring outline-none"
         type="number"
         name={field.name}
-        value={field.state.value || ""}
-        onChange={(e) => field.handleChange(e.target.valueAsNumber || 0)}
+        value={value ? String(value) : ""}
+        onChange={(e) => onChange(e.target.valueAsNumber || 0)}
       />
-      {field.state.meta.errors?.length ? (
-        <span className="text-destructive text-xs">
-          {field.state.meta.errors[0]?.toString()}
+      {error ? <span className="text-destructive text-xs">{error}</span> : null}
+      {field.description && (
+        <span className="text-muted-foreground text-xs">
+          {field.description}
         </span>
-      ) : null}
-      {meta.description && (
-        <span className="text-muted-foreground text-xs">{meta.description}</span>
-      )}
-    </div>
-  ),
-  Checkbox: ({ field, meta }) => (
-    <div className="flex items-center space-x-2 mb-4">
-      <input
-        type="checkbox"
-        id={field.name}
-        checked={field.state.value || false}
-        onChange={(e) => field.handleChange(e.target.checked)}
-        className="w-4 h-4 text-primary rounded"
-      />
-      <label htmlFor={field.name} className="text-sm font-semibold">
-        {meta.title || meta.name}
-      </label>
-      {meta.description && (
-        <span className="text-muted-foreground text-xs ml-2">{meta.description}</span>
       )}
     </div>
   ),
@@ -137,6 +137,15 @@ const addressSchema: JsonSchema = {
   },
 };
 
+const zodSchema = z.object({
+  username: z.string().min(3, "Minimum 3 caractères"),
+  email: z.string().email("Email invalide"),
+  age: z.number().min(18, "Vous devez être majeur"),
+  subscribeNewsletter: z.boolean().optional(),
+});
+
+const zodAdapterSchema = zodAdapter.toJsonSchema(zodSchema);
+
 export default function AutoFormDemo() {
   const [results, setResults] = useState<Record<string, any>>({});
 
@@ -182,7 +191,9 @@ export default function AutoFormDemo() {
           <h2 className="text-2xl font-semibold border-b pb-2">
             Cas 2 : Configuration Globale
           </h2>
-          <p className="text-sm text-muted-foreground">Un schéma simple facultatif.</p>
+          <p className="text-sm text-muted-foreground">
+            Un schéma simple facultatif.
+          </p>
           <div className="p-6 border rounded-lg shadow-sm bg-background">
             <AutoForm
               schema={settingsSchema}
@@ -226,6 +237,33 @@ export default function AutoFormDemo() {
           {results.address && (
             <div className="p-4 bg-primary/10 text-primary border border-primary/20 rounded-md text-sm">
               <pre>{JSON.stringify(results.address, null, 2)}</pre>
+            </div>
+          )}
+        </section>
+
+        <section className="space-y-4 md:col-span-2">
+          <h2 className="text-2xl font-semibold border-b pb-2">
+            Cas 4 : Schéma Zod avec Adapter
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            Utilisation d'un schéma Zod converti en JSON Schema via le
+            ZodAdapter avec validation intégrée.
+          </p>
+          <div className="p-6 border rounded-lg shadow-sm bg-background">
+            <AutoForm
+              schema={zodAdapterSchema}
+              adapter={zodAdapter}
+              registry={myRegistry}
+              onSubmit={(v) => setResults({ ...results, zod: v })}
+            >
+              <div className="pt-4">
+                <Button type="submit">Valider le Formulaire Zod</Button>
+              </div>
+            </AutoForm>
+          </div>
+          {results.zod && (
+            <div className="p-4 bg-primary/10 text-primary border border-primary/20 rounded-md text-sm">
+              <pre>{JSON.stringify(results.zod, null, 2)}</pre>
             </div>
           )}
         </section>

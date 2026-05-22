@@ -40,7 +40,7 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col" suppressHydrationWarning>
-        <RootProvider>{children}</RootProvider>
+        {children}
       </body>
     </html>
   );
