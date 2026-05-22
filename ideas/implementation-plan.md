@@ -14,10 +14,9 @@
 | 2 | Adapters (`adapters/`) | ✅ **Terminée** | 19/19 ✅ |
 | 3 | Registre (`registry/`) | ✅ **Terminée** | 11/11 ✅ |
 | 4 | AutoFormBuilder | ✅ **Terminée** | 8/8 ✅ |
-| 5 | AutoTableBuilder | ⏳ À faire | — |
-| 5 | AutoTableBuilder | ⏳ À faire | — |
-| 6 | AutoFilterBuilder | ⏳ À faire | — |
-| 7 | Storybook polish | ⏳ À faire | — |
+| 5 | Storybook | ⏳ En pause | — |
+| 6 | AutoTableBuilder | 🟡 **En cours** | — |
+| 7 | AutoFilterBuilder | ⏳ À faire | — |
 
 ---
 
@@ -421,6 +420,13 @@ function schemaToColumnDefs(schema: object): ColumnDef<unknown>[] {
 
 - Bouton déclencheur → ouvre un `<Sheet>` shadcn
 - À l'intérieur : nouvelle instance `<AutoTableBuilder>` avec le sous-schéma
+
+**État courant (checkpoint — 22 mai 2026)**
+
+- Statut: 🟡 En cours — rendu principal fonctionnel
+- Travaux complétés: tri contrôlé via l'état TanStack (`sorting`), pagination client-side, barre de recherche globale (prop `globalFilter`), rendu récursif des objets/arrays (`NestedValueTable`) et tests unitaires dédiés.
+- Tests: fichier `src/lib/json-schema-toolkit/components/auto-table/__tests__/auto-table.test.tsx` mis à jour — 8 tests passés localement.
+- Prochaines étapes: extraire `NestedValueTable` en `SubTable.tsx`, ajouter storybook stories et debounce configurable pour la recherche (300ms par défaut).
 
 ---
 
