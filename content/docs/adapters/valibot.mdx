@@ -1,0 +1,25 @@
+---
+title: Valibot
+description: Adapter JSON Schema pour Valibot.
+---
+
+# Adapter Valibot
+
+Ce module permet de lier JSON Schema à Valibot.
+
+## Installation
+
+```bash
+pnpm add valibot @valibot/to-json-schema
+```
+
+## Usage
+
+```typescript
+import { valibotAdapter } from "@/lib/json-schema-toolkit/adapters/valibot";
+
+// Attention, valibot n'a pas nécessairement un convertisseur bidirectionnel officiel natif aussi riche que Zod,
+// l'adaptateur expose l'API unifiée.
+// Exemple théorique :
+// const schema = valibotAdapter.fromJsonSchema({ type: "string" });
+```

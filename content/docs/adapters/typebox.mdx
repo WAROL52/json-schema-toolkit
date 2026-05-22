@@ -1,0 +1,24 @@
+---
+title: TypeBox
+description: Adapter JSON Schema pour TypeBox.
+---
+
+# Adapter TypeBox
+
+Ce module permet de lier JSON Schema à TypeBox. TypeBox utilise nativement le format JSON Schema au runtime, ce qui en fait un excellent candidat pour ce toolkit.
+
+## Installation
+
+```bash
+pnpm add @sinclair/typebox
+```
+
+## Usage
+
+```typescript
+import { typeboxAdapter } from "@/lib/json-schema-toolkit/adapters/typebox";
+import { Type } from "@sinclair/typebox";
+
+const schema = Type.String();
+const jsonSchema = typeboxAdapter.toJsonSchema(schema);
+```

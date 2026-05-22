@@ -1,0 +1,91 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "json-schema-toolkit",
+  "homepage": "https://github.com/your-org/json-schema-toolkit",
+  "items": [
+    {
+      "name": "core",
+      "type": "registry:lib",
+      "title": "Core",
+      "description": "JSON Schema resolution, traversal, and base types. Zero UI dependencies.",
+      "files": [
+        { "path": "src/lib/json-schema-toolkit/core/i18n.ts", "target": "lib/json-schema-toolkit/core/i18n.ts", "type": "registry:lib" },
+        { "path": "src/lib/json-schema-toolkit/core/types.ts", "target": "lib/json-schema-toolkit/core/types.ts", "type": "registry:lib" },
+        { "path": "src/lib/json-schema-toolkit/core/utils.ts", "target": "lib/json-schema-toolkit/core/utils.ts", "type": "registry:lib" },
+        { "path": "src/lib/json-schema-toolkit/core/normalizer.ts", "target": "lib/json-schema-toolkit/core/normalizer.ts", "type": "registry:lib" },
+        { "path": "src/lib/json-schema-toolkit/core/index.ts", "target": "lib/json-schema-toolkit/core/index.ts", "type": "registry:lib" },
+        { "path": "src/lib/json-schema-toolkit/core/guards.ts", "target": "lib/json-schema-toolkit/core/guards.ts", "type": "registry:lib" },
+        { "path": "src/lib/json-schema-toolkit/core/traverser.ts", "target": "lib/json-schema-toolkit/core/traverser.ts", "type": "registry:lib" },
+        { "path": "src/lib/json-schema-toolkit/core/resolver.ts", "target": "lib/json-schema-toolkit/core/resolver.ts", "type": "registry:lib" }
+      ]
+    },
+    {
+      "name": "registry",
+      "type": "registry:lib",
+      "title": "Registry",
+      "description": "Component registry mapping schema types/formats to UI widgets.",
+      "registryDependencies": ["core"],
+      "files": [
+        { "path": "src/lib/json-schema-toolkit/registry/types.ts", "target": "lib/json-schema-toolkit/registry/types.ts", "type": "registry:lib" },
+        { "path": "src/lib/json-schema-toolkit/registry/standard-registry.ts", "target": "lib/json-schema-toolkit/registry/standard-registry.ts", "type": "registry:lib" },
+        { "path": "src/lib/json-schema-toolkit/registry/index.ts", "target": "lib/json-schema-toolkit/registry/index.ts", "type": "registry:lib" },
+        { "path": "src/lib/json-schema-toolkit/registry/field-registry.ts", "target": "lib/json-schema-toolkit/registry/field-registry.ts", "type": "registry:lib" }
+      ]
+    },
+    {
+      "name": "adapter-zod",
+      "type": "registry:lib",
+      "title": "Zod Adapter",
+      "description": "Zod adapter for JSON Schema toolkit.",
+      "dependencies": ["zod", "zod-to-json-schema", "json-schema-to-zod"],
+      "files": [
+        { "path": "src/lib/json-schema-toolkit/adapters/zod/index.ts", "target": "lib/json-schema-toolkit/adapters/zod/index.ts", "type": "registry:lib" }
+      ]
+    },
+    {
+      "name": "adapter-valibot",
+      "type": "registry:lib",
+      "title": "Valibot Adapter",
+      "description": "Valibot adapter for JSON Schema toolkit.",
+      "dependencies": ["valibot", "@valibot/to-json-schema"],
+      "files": [
+        { "path": "src/lib/json-schema-toolkit/adapters/valibot/index.ts", "target": "lib/json-schema-toolkit/adapters/valibot/index.ts", "type": "registry:lib" }
+      ]
+    },
+    {
+      "name": "adapter-typebox",
+      "type": "registry:lib",
+      "title": "TypeBox Adapter",
+      "description": "TypeBox adapter for JSON Schema toolkit.",
+      "dependencies": ["@sinclair/typebox"],
+      "files": [
+        { "path": "src/lib/json-schema-toolkit/adapters/typebox/index.ts", "target": "lib/json-schema-toolkit/adapters/typebox/index.ts", "type": "registry:lib" }
+      ]
+    },
+    {
+      "name": "auto-form",
+      "type": "registry:ui",
+      "title": "AutoForm",
+      "description": "Dynamic automated form generated from JSON Schema.",
+      "registryDependencies": ["core", "registry"],
+      "dependencies": ["@tanstack/react-form", "lucide-react"],
+      "files": [
+        { "path": "src/lib/json-schema-toolkit/components/auto-form/types.ts", "target": "lib/json-schema-toolkit/components/auto-form/types.ts" , "type": "registry:ui" },
+        { "path": "src/lib/json-schema-toolkit/components/auto-form/auto-form-field.tsx", "target": "lib/json-schema-toolkit/components/auto-form/auto-form-field.tsx", "type": "registry:ui" },
+        { "path": "src/lib/json-schema-toolkit/components/auto-form/auto-form.tsx", "target": "lib/json-schema-toolkit/components/auto-form/auto-form.tsx", "type": "registry:ui" }
+      ]
+    },
+    {
+      "name": "auto-table",
+      "type": "registry:ui",
+      "title": "AutoTable",
+      "description": "Dynamic automated table generated from JSON Schema.",
+      "registryDependencies": ["core"],
+      "dependencies": ["@tanstack/react-table", "lucide-react"],
+      "files": [
+        { "path": "src/lib/json-schema-toolkit/components/auto-table/types.ts", "target": "lib/json-schema-toolkit/components/auto-table/types.ts", "type": "registry:ui" },
+        { "path": "src/lib/json-schema-toolkit/components/auto-table/auto-table.tsx", "target": "lib/json-schema-toolkit/components/auto-table/auto-table.tsx", "type": "registry:ui" }
+      ]
+    }
+  ]
+}

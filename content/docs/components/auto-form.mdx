@@ -1,0 +1,56 @@
+---
+title: AutoForm
+description: Générer des formulaires dynamiques avec validation.
+---
+
+# AutoForm
+
+Le composant `AutoForm` permet de générer un formulaire interactif robuste à partir d'un schéma JSON, en s'appuyant sur `@tanstack/react-form` pour la gestion d'état et sur `shadcn/ui` pour le rendu.
+
+## Usage basique
+
+```tsx
+import { AutoForm } from "@/lib/json-schema-toolkit/components/auto-form/auto-form";
+import { zodAdapter } from "@/lib/json-schema-toolkit/adapters/zod";
+import { standardRegistry } from "@/lib/json-schema-toolkit/registry/standard-registry";
+
+const schema = {
+  type: "object",
+  properties: {
+    username: { type: "string", title: "Nom d'utilisateur" },
+    age: { type: "number", minimum: 18 }
+  },
+  required: ["username"]
+};
+
+export function MyDemoForm() {
+  return (
+    <AutoForm
+      schema={schema}
+      adapter={zodAdapter} // validation via zod
+      registry={standardRegistry}
+      onSubmit={async (data) => {
+        console.log("Données soumises :", data);
+      }}
+    />
+  );
+}
+```
+
+## Propriétés
+
+| Propriété | Type | Description |
+|-----------|------|-------------|
+| `schema` | `JsonSchema` | Schéma JSON décrivant la structure du formulaire. |
+| `adapter` | `SchemaAdapter` | Adaptateur de validation (Zod, Valibot, TypeBox). Obligatoire. |
+| `registry` | `FieldRegistry` | *Optionnel.* Registre des composants (utilise le registre standard par défaut). |
+| `defaultValues`| `Partial<TData>`| *Optionnel.* Valeurs par défaut du formulaire. |
+| `onSubmit` | `(data) => void/Promise`| Callback déclenché à la soumission valide. |
+| `className` | `string` | *Optionnel.* Classes CSS à appliquer au conteneur du `<form>`. |
+| `children` | `ReactNode` | *Optionnel.* Éléments additionnels (généralement vos boutons d'action et `<button type="submit">`). S'ils ne sont pas fournis, un bouton Submit standard est affiché. |
+
+## Fonctionnalités
+
+- **Validation automatique** : l'adaptateur convertit le JSON Schema et effectue la validation à la saisie.
+- **Rendu récursif** : inclut nativement les sous-objets.
+- **Personnalisation** : il suffit de passer un `registry` étendu ou personnalisé pour définir comment afficher chaque `format` ou type.

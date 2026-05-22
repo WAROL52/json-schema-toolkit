@@ -1,0 +1,35 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "auto-form",
+  "title": "AutoForm",
+  "description": "Dynamic automated form generated from JSON Schema.",
+  "dependencies": [
+    "@tanstack/react-form",
+    "lucide-react"
+  ],
+  "registryDependencies": [
+    "core",
+    "registry"
+  ],
+  "files": [
+    {
+      "path": "src/lib/json-schema-toolkit/components/auto-form/types.ts",
+      "content": "// =============================================================================\n// AutoForm — Types\n// =============================================================================\nimport type { ReactNode } from \"react\";\nimport type { SchemaAdapter } from \"../../adapters\";\nimport type { JsonSchema } from \"../../core/types\";\nimport type { FieldRegistry } from \"../../registry\";\n\nexport interface AutoFormProps<TData extends object = any> {\n  /** Schéma JSON brut. */\n  schema: JsonSchema;\n  /** Adaptateur pour la validation et conversion (Zod, Valibot...). */\n  adapter: SchemaAdapter;\n  /** Registre des composants UI. */\n  registry?: FieldRegistry;\n  /** Valeurs initiales. */\n  defaultValues?: Partial<TData>;\n  /** Callback lors de la soumission. */\n  onSubmit: (data: TData) => void | Promise<void>;\n  /** Classes CSS additionnelles pour le formulaire. */\n  className?: string;\n  /** Enfants optionnels (ex: boutons custom). */\n  children?: ReactNode;\n}\n",
+      "type": "registry:ui",
+      "target": "lib/json-schema-toolkit/components/auto-form/types.ts"
+    },
+    {
+      "path": "src/lib/json-schema-toolkit/components/auto-form/auto-form-field.tsx",
+      "content": "// =============================================================================\n// AutoFormField — Rendu récursif des champs\n// =============================================================================\nimport type React from \"react\";\nimport type { SchemaAdapter } from \"../../adapters\";\nimport type { FieldMeta } from \"../../core/types\";\nimport { defaultRegistry, type FieldRegistry } from \"../../registry\";\n\ninterface AutoFormFieldProps {\n  fieldMeta: FieldMeta;\n  form: any;\n  adapter: SchemaAdapter;\n  registry?: FieldRegistry;\n}\n\nexport const AutoFormField: React.FC<AutoFormFieldProps> = ({\n  fieldMeta,\n  form,\n  adapter,\n  registry = defaultRegistry,\n}) => {\n  const { path, label, description, uiHidden, resolvedSchema } = fieldMeta;\n\n  if (uiHidden) return null;\n\n  // Si c'est un objet, on rend les enfants récursivement\n  if (fieldMeta.kind === \"object\" && fieldMeta.children) {\n    return (\n      <div className=\"space-y-4 border-l pl-4 my-4\">\n        {label && <h3 className=\"text-sm font-semibold\">{label}</h3>}\n        {fieldMeta.children.map((child) => (\n          <AutoFormField\n            key={child.path}\n            fieldMeta={child}\n            form={form}\n            adapter={adapter}\n            registry={registry}\n          />\n        ))}\n      </div>\n    );\n  }\n\n  // Pour les types primitifs, on utilise le registre\n  const Component = registry.resolve(fieldMeta);\n\n  return (\n    <form.Field\n      name={path as any}\n      validators={{\n        onChange: ({ value }: { value: unknown }) => {\n          const nativeSchema = adapter.fromJsonSchema(resolvedSchema);\n          const result = adapter.validate(nativeSchema, value);\n          return result.success ? undefined : result.errors?.[0]?.message;\n        },\n      }}\n    >\n      {(field: any) => (\n        <div className=\"flex flex-col space-y-1.5 mb-4\">\n          <Component\n            field={fieldMeta}\n            id={path}\n            value={field.state.value}\n            onChange={(val: unknown) => field.handleChange(val)}\n            error={field.state.meta.errors?.[0]?.toString()}\n            disabled={fieldMeta.uiReadonly}\n            className={fieldMeta.uiReadonly ? \"opacity-50\" : \"\"}\n            label={label}\n            placeholder={description}\n          />\n        </div>\n      )}\n    </form.Field>\n  );\n};\n",
+      "type": "registry:ui",
+      "target": "lib/json-schema-toolkit/components/auto-form/auto-form-field.tsx"
+    },
+    {
+      "path": "src/lib/json-schema-toolkit/components/auto-form/auto-form.tsx",
+      "content": "// =============================================================================\n// AutoForm — Composant Principal\n// =============================================================================\n\nimport { useForm } from \"@tanstack/react-form\";\nimport { useMemo } from \"react\";\nimport { resolveSchema } from \"../../core/resolver\";\nimport { traverseSchema } from \"../../core/traverser\";\nimport { AutoFormField } from \"./auto-form-field\";\nimport type { AutoFormProps } from \"./types\";\n\nexport function AutoForm<TData extends object>({\n  schema,\n  adapter,\n  registry,\n  defaultValues,\n  onSubmit,\n  className,\n  children,\n}: AutoFormProps<TData>) {\n  // 1. Résoudre le schéma ($ref, allOf...)\n  const resolved = useMemo(() => resolveSchema(schema), [schema]);\n\n  // 2. Générer les métadonnées de champs\n  const fields = useMemo(() => traverseSchema(resolved), [resolved]);\n\n  // 3. Initialiser TanStack Form\n  const form = useForm({\n    defaultValues: (defaultValues ?? {}) as TData,\n    onSubmit: async ({ value }) => {\n      await onSubmit(value);\n    },\n  });\n\n  const renderFields = () => {\n    return fields.map((field) => (\n      <AutoFormField\n        key={field.path}\n        fieldMeta={field}\n        form={form as any}\n        adapter={adapter}\n        registry={registry}\n      />\n    ));\n  };\n\n  const renderSubmit = () => {\n    if (children) return children;\n    return (\n      <button\n        type=\"submit\"\n        className=\"mt-4 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition-colors\"\n      >\n        Envoyer\n      </button>\n    );\n  };\n\n  return (\n    <form\n      className={className}\n      onSubmit={(e) => {\n        e.preventDefault();\n        e.stopPropagation();\n        form.handleSubmit();\n      }}\n    >\n      <div className=\"space-y-4\">{renderFields()}</div>\n      {renderSubmit()}\n    </form>\n  );\n}\n",
+      "type": "registry:ui",
+      "target": "lib/json-schema-toolkit/components/auto-form/auto-form.tsx"
+    }
+  ],
+  "type": "registry:ui"
+}

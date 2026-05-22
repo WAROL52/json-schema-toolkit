@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "adapter-zod",
+  "title": "Zod Adapter",
+  "description": "Zod adapter for JSON Schema toolkit.",
+  "dependencies": [
+    "zod",
+    "zod-to-json-schema",
+    "json-schema-to-zod"
+  ],
+  "files": [
+    {
+      "path": "src/lib/json-schema-toolkit/adapters/zod/index.ts",
+      "content": "// =============================================================================\n// JSON Schema Toolkit — Zod Adapter\n// Wrapper autour de zod, json-schema-to-zod et zod-to-json-schema.\n// =============================================================================\n\nimport { parseSchema } from \"json-schema-to-zod\";\nimport { type ZodError, type ZodSchema, z } from \"zod\";\nimport { zodToJsonSchema } from \"zod-to-json-schema\";\nimport type { ValidationResult } from \"../../core\";\nimport type { SchemaAdapter } from \"../index\";\n\n/**\n * Formate les erreurs ZodError en ValidationResult normalisé.\n */\nexport function formatZodError(error: ZodError): ValidationResult {\n  return {\n    success: false,\n    errors: error.issues.map((issue) => ({\n      path: issue.path.join(\".\"),\n      message: issue.message,\n      code: issue.code,\n    })),\n  };\n}\n\n/**\n * Adapter pour Zod\n */\nexport const zodAdapter: SchemaAdapter<ZodSchema> = {\n  name: \"zod\",\n\n  fromJsonSchema: (schema: object) => {\n    // json-schema-to-zod retourne une string de code par défaut ou un objet si configuré.\n    // Note: la lib parseSchema retourne souvent du code à eval(), mais ici on veut\n    // un objet Zod dynamique si possible.\n    // Malheureusement json-schema-to-zod est principalement un générateur de code.\n    // Pour une conversion RUNTIME, on pourrait utiliser ajv ou une autre approche,\n    // mais le plan spécifiait ces libs.\n\n    // Alternative: Puisque json-schema-to-zod est lourd pour le runtime,\n    // on va implémenter un mini-parser ou utiliser une approche plus directe.\n    // Mais restons sur le plan : wrap le résultat de parseSchema (qui est du code JS).\n\n    try {\n      const code = parseSchema(schema);\n      // Sécurité : c'est du code généré par une lib fiable, mais eval reste eval.\n      // Dans un vrai projet, on préférerait un parser AST -> Zod.\n      const fn = new Function(\"z\", `return ${code}`);\n      return fn(z) as ZodSchema;\n    } catch (e) {\n      console.error(\"Zod Adapter: Failed to parse JSON Schema\", e);\n      return z.any();\n    }\n  },\n\n  toJsonSchema: (nativeSchema: ZodSchema) => {\n    return zodToJsonSchema(nativeSchema as any, {}) as object;\n  },\n\n  validate: (nativeSchema: ZodSchema, data: unknown): ValidationResult => {\n    const result = nativeSchema.safeParse(data);\n    if (result.success) return { success: true };\n    return formatZodError(result.error);\n  },\n};\n",
+      "type": "registry:lib",
+      "target": "lib/json-schema-toolkit/adapters/zod/index.ts"
+    }
+  ],
+  "type": "registry:lib"
+}

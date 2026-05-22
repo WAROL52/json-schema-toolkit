@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "adapter-valibot",
+  "title": "Valibot Adapter",
+  "description": "Valibot adapter for JSON Schema toolkit.",
+  "dependencies": [
+    "valibot",
+    "@valibot/to-json-schema"
+  ],
+  "files": [
+    {
+      "path": "src/lib/json-schema-toolkit/adapters/valibot/index.ts",
+      "content": "// =============================================================================\n// JSON Schema Toolkit — Valibot Adapter\n// Wrapper autour de valibot et @valibot/to-json-schema.\n// =============================================================================\n\nimport { toJsonSchema } from \"@valibot/to-json-schema\";\nimport * as v from \"valibot\";\nimport type { ValidationResult } from \"../../core\";\nimport type { SchemaAdapter } from \"../index\";\n\n/**\n * Formate les erreurs Valibot (ValiError) en ValidationResult normalisé.\n */\nexport function formatValibotError(\n  issues: [v.BaseIssue<unknown>, ...v.BaseIssue<unknown>[]],\n): ValidationResult {\n  return {\n    success: false,\n    errors: issues.map((issue) => ({\n      path: issue.path?.map((p) => p.key).join(\".\") ?? \"\",\n      message: issue.message,\n      code: issue.type,\n    })),\n  };\n}\n\n/**\n * Adapter pour Valibot\n */\nexport const valibotAdapter: SchemaAdapter<\n  v.BaseSchema<unknown, unknown, v.BaseIssue<unknown>>\n> = {\n  name: \"valibot\",\n\n  fromJsonSchema: (schema: object) => {\n    // Valibot n'a pas de \"json-schema-to-valibot\" officiel robuste en runtime.\n    // On va simuler un mapping pour les types de base.\n\n    const s = schema as Record<string, unknown>;\n    if (s.type === \"string\")\n      return v.string() as v.StringSchema<\n        v.ErrorMessage<v.StringIssue> | undefined\n      >;\n    if (s.type === \"number\")\n      return v.number() as v.NumberSchema<\n        v.ErrorMessage<v.NumberIssue> | undefined\n      >;\n    if (s.type === \"boolean\")\n      return v.boolean() as v.BooleanSchema<\n        v.ErrorMessage<v.BooleanIssue> | undefined\n      >;\n    if (s.type === \"object\") {\n      const props: Record<\n        string,\n        v.BaseSchema<unknown, unknown, v.BaseIssue<unknown>>\n      > = {};\n      if (s.properties && typeof s.properties === \"object\") {\n        for (const [key, value] of Object.entries(\n          s.properties as Record<string, object>,\n        )) {\n          props[key] = valibotAdapter.fromJsonSchema(value) as v.BaseSchema<\n            unknown,\n            unknown,\n            v.BaseIssue<unknown>\n          >;\n        }\n      }\n      return v.object(props);\n    }\n\n    return v.any();\n  },\n\n  toJsonSchema: (\n    nativeSchema: v.BaseSchema<unknown, unknown, v.BaseIssue<unknown>>,\n  ) => {\n    return toJsonSchema(nativeSchema) as object;\n  },\n\n  validate: (\n    nativeSchema: v.BaseSchema<unknown, unknown, v.BaseIssue<unknown>>,\n    data: unknown,\n  ): ValidationResult => {\n    const result = v.safeParse(nativeSchema, data);\n    if (result.success) return { success: true };\n    return formatValibotError(result.issues);\n  },\n};\n",
+      "type": "registry:lib",
+      "target": "lib/json-schema-toolkit/adapters/valibot/index.ts"
+    }
+  ],
+  "type": "registry:lib"
+}

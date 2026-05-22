@@ -1,0 +1,66 @@
+---
+title: AutoTable
+description: Générer des tableaux dynamiques avec tris et filtres.
+---
+
+# AutoTable
+
+Le composant `AutoTable` s'appuie sur `@tanstack/react-table` et `shadcn/ui` pour afficher automatiquement vos données en fonction de votre JSON Schema.
+
+## Usage basique
+
+```tsx
+import { AutoTable } from "@/lib/json-schema-toolkit/components/auto-table/auto-table";
+
+const schema = {
+  type: "object",
+  properties: {
+    id: { type: "string" },
+    name: { type: "string", title: "Nom Complet" },
+    role: { type: "string", enum: ["admin", "user"] },
+    details: {
+      type: "object",
+      properties: {
+        lastLogin: { type: "string", format: "date-time" }
+      }
+    }
+  }
+};
+
+const data = [
+  { id: "1", name: "Alice", role: "admin", details: { lastLogin: "2026-05-22T08:00:00Z" } },
+  { id: "2", name: "Bob", role: "user" }
+];
+
+export function MyTable() {
+  return (
+    <AutoTable
+      schema={schema}
+      data={data}
+      title="Liste des Utilisateurs"
+      pagination={{ enabled: true, pageSize: 10 }}
+      globalFilter={{ enabled: true, placeholder: "Recherche rapide..." }}
+    />
+  );
+}
+```
+
+## Propriétés
+
+| Propriété | Type | Description |
+|-----------|------|-------------|
+| `schema` | `JsonSchema` | Le `properties` de ce schéma servira à générer les colonnes du tableau. |
+| `data` | `TData[]` | Les lignes du tableau. |
+| `title` | `string` | *Optionnel.* Affiche un en-tête. |
+| `description` | `string` | *Optionnel.* Sous-titre sous l'en-tête. |
+| `pagination` | `{ pageSize?, enabled? }` | *Optionnel.* (défaut : activé avec 10 lignes). |
+| `globalFilter`| `{ enabled?, placeholder? }` | *Optionnel.* Active une barre de recherche texte libre. |
+| `className` | `string` | *Optionnel.* |
+| `onRowClick` | `(row: TData) => void` | *Optionnel.* Actions au clic sur la ligne. |
+
+## Fonctionnalités
+
+- **Tri contrôlé localement** : par défaut sur chaque en-tête de colonne.
+- **Rendu récursif profond (`NestedValueTable`)** : si vos données comportent des configurations objet imbriquées ou des listes d'objets, l'AutoTable propose un rendu `<details>` en accordéon (SubTable intégré).
+- **Filtrage de recherche** : un algorithme amont permet un filtrage de texte simple sur toutes les colonnes à la fois (via la prop `globalFilter`).
+- **Pagination client** : prise en charge native.

@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "adapter-typebox",
+  "title": "TypeBox Adapter",
+  "description": "TypeBox adapter for JSON Schema toolkit.",
+  "dependencies": [
+    "@sinclair/typebox"
+  ],
+  "files": [
+    {
+      "path": "src/lib/json-schema-toolkit/adapters/typebox/index.ts",
+      "content": "// =============================================================================\n// JSON Schema Toolkit — TypeBox Adapter\n// Wrapper autour de @sinclair/typebox.\n// =============================================================================\n\nimport type { TSchema } from \"@sinclair/typebox\";\nimport { TypeCompiler } from \"@sinclair/typebox/compiler\";\nimport type { ValidationResult } from \"../../core\";\nimport type { SchemaAdapter } from \"../index\";\n\n/**\n * Adapter pour TypeBox\n */\nexport const typeboxAdapter: SchemaAdapter<TSchema> = {\n  name: \"typebox\",\n\n  fromJsonSchema: (schema: object) => {\n    // TypeBox accepte directement les objets JSON Schema conformes.\n    return schema as TSchema;\n  },\n\n  toJsonSchema: (nativeSchema: TSchema) => {\n    // TypeBox EST du JSON Schema.\n    return nativeSchema as object;\n  },\n\n  validate: (nativeSchema: TSchema, data: unknown): ValidationResult => {\n    const check = TypeCompiler.Compile(nativeSchema);\n    const isValid = check.Check(data);\n\n    if (isValid) return { success: true };\n\n    const errors = [...check.Errors(data)];\n    return {\n      success: false,\n      errors: errors.map((err) => ({\n        path: err.path.startsWith(\"/\")\n          ? err.path.slice(1).replace(/\\//g, \".\")\n          : err.path,\n        message: err.message,\n        code: String(err.type),\n      })),\n    };\n  },\n};\n",
+      "type": "registry:lib",
+      "target": "lib/json-schema-toolkit/adapters/typebox/index.ts"
+    }
+  ],
+  "type": "registry:lib"
+}
