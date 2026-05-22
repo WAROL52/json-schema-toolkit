@@ -68,12 +68,12 @@ function NestedValueTable({
   if (Array.isArray(value)) {
     return (
       <div className="space-y-2">
-        <div className="text-xs font-medium text-gray-500">
+        <div className="text-xs font-medium text-muted-foreground">
           [{value.length} items]
         </div>
-        <table className="w-full border-collapse text-xs text-gray-600">
+        <table className="w-full border-collapse text-xs text-muted-foreground">
           <thead>
-            <tr className="border-b border-gray-200 text-left text-gray-500">
+            <tr className="border-b border-border text-left text-muted-foreground">
               <th className="px-2 py-1 font-medium">Index</th>
               <th className="px-2 py-1 font-medium">Value</th>
             </tr>
@@ -82,9 +82,9 @@ function NestedValueTable({
             {value.map((item, index) => (
               <tr
                 key={`${depth}-${typeof item === "object" ? JSON.stringify(item) : String(item)}`}
-                className="border-b border-gray-100 align-top last:border-b-0"
+                className="border-b border-border/50 align-top last:border-b-0"
               >
-                <td className="px-2 py-2 font-medium text-gray-500">{index}</td>
+                <td className="px-2 py-2 font-medium text-muted-foreground">{index}</td>
                 <td className="px-2 py-2">
                   {isComplexValue(item) ? (
                     <NestedValueTable value={item} depth={depth + 1} />
@@ -104,9 +104,9 @@ function NestedValueTable({
     const entries = Object.entries(value);
 
     return (
-      <table className="w-full border-collapse text-xs text-gray-600">
+      <table className="w-full border-collapse text-xs text-muted-foreground">
         <thead>
-          <tr className="border-b border-gray-200 text-left text-gray-500">
+          <tr className="border-b border-border text-left text-muted-foreground">
             <th className="px-2 py-1 font-medium">Field</th>
             <th className="px-2 py-1 font-medium">Value</th>
           </tr>
@@ -115,9 +115,9 @@ function NestedValueTable({
           {entries.map(([key, nestedValue]) => (
             <tr
               key={`${depth}-${key}`}
-              className="border-b border-gray-100 align-top last:border-b-0"
+              className="border-b border-border/50 align-top last:border-b-0"
             >
-              <td className="px-2 py-2 font-medium text-gray-700">{key}</td>
+              <td className="px-2 py-2 font-medium text-foreground">{key}</td>
               <td className="px-2 py-2" style={{ wordBreak: "break-word" }}>
                 {isComplexValue(nestedValue) ? (
                   <NestedValueTable value={nestedValue} depth={depth + 1} />
@@ -172,15 +172,15 @@ export function AutoTable<TData extends object>({
 
             if (field.kind === "object" || field.kind === "array") {
               return (
-                <details className="group rounded-md border border-gray-200 bg-gray-50 px-3 py-2">
-                  <summary className="cursor-pointer list-none text-xs font-medium text-gray-700">
+                <details className="group rounded-md border border-border bg-muted/50 px-3 py-2">
+                  <summary className="cursor-pointer list-none text-xs font-medium text-foreground">
                     <span className="inline-flex items-center gap-2">
                       <span>
                         {field.kind === "object"
                           ? "Voir le détail"
                           : `Voir les ${Array.isArray(value) ? value.length : 0} éléments`}
                       </span>
-                      <span className="text-gray-400">
+                      <span className="text-muted-foreground">
                         {getNestedSummary(value)}
                       </span>
                     </span>
@@ -228,20 +228,20 @@ export function AutoTable<TData extends object>({
       {(title || description) && (
         <div className="space-y-1">
           {title && (
-            <h2 className="text-xl font-bold tracking-tight text-gray-900">
+            <h2 className="text-xl font-bold tracking-tight text-foreground">
               {title}
             </h2>
           )}
           {description && (
-            <p className="text-sm text-gray-500">{description}</p>
+            <p className="text-sm text-muted-foreground">{description}</p>
           )}
         </div>
       )}
 
       {globalFilter?.enabled && (
-        <div className="flex items-center gap-3 rounded-lg border border-gray-200 bg-white px-3 py-2 shadow-sm">
+        <div className="flex items-center gap-3 rounded-lg border border-border bg-background px-3 py-2 shadow-sm">
           <label
-            className="text-sm font-medium text-gray-700"
+            className="text-sm font-medium text-foreground"
             htmlFor="auto-table-global-filter"
           >
             Recherche rapide
@@ -254,20 +254,20 @@ export function AutoTable<TData extends object>({
             placeholder={
               globalFilter.placeholder ?? "Rechercher dans le tableau"
             }
-            className="min-w-0 flex-1 rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 outline-none transition-colors placeholder:text-gray-400 focus:border-gray-400"
+            className="min-w-0 flex-1 rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-primary"
           />
         </div>
       )}
 
-      <div className="rounded-md border border-gray-200 overflow-hidden shadow-sm">
+      <div className="rounded-md border border-border overflow-hidden shadow-sm">
         <table className="w-full text-sm text-left border-collapse">
-          <thead className="bg-gray-50 border-b border-gray-200 text-gray-700 font-semibold uppercase text-xs">
+          <thead className="bg-muted/50 border-b border-border text-foreground font-semibold uppercase text-xs">
             {table.getHeaderGroups().map((headerGroup) => (
               <tr key={headerGroup.id}>
                 {headerGroup.headers.map((header) => (
                   <th
                     key={header.id}
-                    className="px-4 py-3 cursor-pointer select-none hover:bg-gray-100 transition-colors"
+                    className="px-4 py-3 cursor-pointer select-none hover:bg-muted transition-colors"
                     onClick={
                       header.column.getCanSort()
                         ? header.column.getToggleSortingHandler()
@@ -295,17 +295,17 @@ export function AutoTable<TData extends object>({
               </tr>
             ))}
           </thead>
-          <tbody className="divide-y divide-gray-200 bg-white">
+          <tbody className="divide-y divide-border bg-background">
             {table.getRowModel().rows.map((row) => (
               <tr
                 key={row.id}
-                className={`hover:bg-gray-50 transition-colors ${onRowClick ? "cursor-pointer" : ""}`}
+                className={`hover:bg-muted/50 transition-colors ${onRowClick ? "cursor-pointer" : ""}`}
                 onClick={() => onRowClick?.(row.original)}
               >
                 {row.getVisibleCells().map((cell) => (
                   <td
                     key={cell.id}
-                    className="px-4 py-3 text-gray-600 whitespace-nowrap"
+                    className="px-4 py-3 text-muted-foreground whitespace-nowrap"
                   >
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
                   </td>
@@ -318,14 +318,14 @@ export function AutoTable<TData extends object>({
 
       {pagination?.enabled && (
         <div className="flex items-center justify-between px-2 pt-2">
-          <div className="text-sm text-gray-500 italic">
+          <div className="text-sm text-muted-foreground italic">
             Page {table.getState().pagination.pageIndex + 1} de{" "}
             {table.getPageCount()}
           </div>
           <div className="flex space-x-2">
             <button
               type="button"
-              className="px-4 py-1.5 text-xs font-medium border border-gray-300 rounded-lg disabled:opacity-50 hover:bg-gray-50 transition-all shadow-sm"
+              className="px-4 py-1.5 text-xs font-medium border border-border rounded-lg disabled:opacity-50 hover:bg-muted/50 transition-all shadow-sm"
               onClick={() => table.previousPage()}
               disabled={!table.getCanPreviousPage()}
             >
@@ -333,7 +333,7 @@ export function AutoTable<TData extends object>({
             </button>
             <button
               type="button"
-              className="px-4 py-1.5 text-xs font-medium border border-gray-300 rounded-lg disabled:opacity-50 hover:bg-gray-50 transition-all shadow-sm"
+              className="px-4 py-1.5 text-xs font-medium border border-border rounded-lg disabled:opacity-50 hover:bg-muted/50 transition-all shadow-sm"
               onClick={() => table.nextPage()}
               disabled={!table.getCanNextPage()}
             >
