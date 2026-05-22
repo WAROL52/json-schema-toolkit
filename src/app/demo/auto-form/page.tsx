@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import Type, { TObject } from "typebox";
 
 // 1. Définition du registre UI personnalisé pour la démo avec styles Tailwind simples
 const myRegistry = new FieldRegistry();
@@ -105,7 +106,7 @@ setupStandardRegistry(myRegistry, {
 });
 
 // 2. Schémas de données
-const profileSchema: JsonSchema = {
+const profileSchema2: JsonSchema = {
   type: "object",
   required: ["username", "email", "age"],
   properties: {
@@ -140,21 +141,23 @@ const profileSchema: JsonSchema = {
   },
 };
 
-const settingsSchema: JsonSchema = {
-  type: "object",
-  title: "Configuration",
-  properties: {
-    theme: {
-      type: "string",
-      title: "Thème UI",
-      description: "ex: dark, light, system",
-    },
-    notifications: {
-      type: "boolean",
-      title: "Activer les notifications Push",
-    },
-  },
-};
+const profileSchema = Type.Object({
+  username: Type.String({
+    title: "Nom d'utilisateur",
+    description:
+      "Le nom d'utilisateur doit comporter au moins 3 caractères pour être valide.",
+    minLength: 3,
+    "x-ui-placeholder": "Entrez votre nom d'utilisateur",
+  }),
+});
+
+const settingsSchema = Type.Object({
+  theme: Type.Enum(["dark", "light", "system"], {}),
+  notifications: Type.Boolean({
+    title: "Activer les notifications",
+    description: "Recevez des notifications pour les mises à jour importantes.",
+  }),
+});
 
 const addressSchema: JsonSchema = {
   type: "object",
@@ -224,7 +227,9 @@ export default function AutoFormDemo() {
               schema={profileSchema}
               adapter={zodAdapter}
               registry={myRegistry}
-              onSubmit={(v) => setResults({ ...results, profile: v })}
+              onSubmit={async ({ value }) =>
+                setResults({ ...results, profile: value })
+              }
             >
               <div className="pt-4">
                 <Button type="submit">Valider l'inscription</Button>
@@ -251,7 +256,9 @@ export default function AutoFormDemo() {
               adapter={zodAdapter}
               registry={myRegistry}
               defaultValues={{ theme: "system", notifications: true }}
-              onSubmit={(v) => setResults({ ...results, settings: v })}
+              onSubmit={({ value }) =>
+                setResults({ ...results, settings: value })
+              }
             >
               <div className="pt-4">
                 <Button type="submit">Sauvegarder les Paramètres</Button>
@@ -278,7 +285,9 @@ export default function AutoFormDemo() {
               schema={addressSchema}
               adapter={zodAdapter}
               registry={myRegistry}
-              onSubmit={(v) => setResults({ ...results, address: v })}
+              onSubmit={({ value }) =>
+                setResults({ ...results, address: value })
+              }
             >
               <div className="pt-4 flex justify-end">
                 <Button type="submit">Valider l'Adresse</Button>
@@ -305,7 +314,7 @@ export default function AutoFormDemo() {
               schema={zodAdapterSchema}
               adapter={zodAdapter}
               registry={myRegistry}
-              onSubmit={(v) => setResults({ ...results, zod: v })}
+              onSubmit={({ value }) => setResults({ ...results, zod: value })}
             >
               <div className="pt-4">
                 <Button type="submit">Valider le Formulaire Zod</Button>

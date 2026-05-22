@@ -22,8 +22,13 @@ export type JsonSchemaType =
 	| "array"
 	| "null";
 
-export interface JsonSchema {
+type WithKind<Kind extends string | never = never> = {
+	[K in Kind]: string;
+}
+
+export interface JsonSchema<Kind extends string = string> {
 	// Meta
+	'~kind': Kind
 	$schema?: string;
 	$id?: string;
 	title?: string;

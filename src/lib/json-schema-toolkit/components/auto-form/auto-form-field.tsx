@@ -5,20 +5,107 @@ import type React from "react";
 import type { SchemaAdapter } from "../../adapters";
 import type { FieldMeta } from "../../core/types";
 import { defaultRegistry, type FieldRegistry } from "../../registry";
+import { UseFormHookReturn } from "./types";
+import Type, { TObject } from "typebox";
+import { FormAsyncValidateOrFn, FormValidateOrFn } from "@tanstack/react-form";
 
-interface AutoFormFieldProps {
+export type AutoFormFieldProps<
+  TData extends Type.TObject = Type.TObject,
+  TOnMount extends undefined | FormValidateOrFn<Type.Static<TData>> = undefined,
+  TOnChange extends
+    | undefined
+    | FormValidateOrFn<Type.Static<TData>> = undefined,
+  TOnChangeAsync extends
+    | undefined
+    | FormAsyncValidateOrFn<Type.Static<TData>> = undefined,
+  TOnBlur extends undefined | FormValidateOrFn<Type.Static<TData>> = undefined,
+  TOnBlurAsync extends
+    | undefined
+    | FormAsyncValidateOrFn<Type.Static<TData>> = undefined,
+  TOnSubmit extends
+    | undefined
+    | FormValidateOrFn<Type.Static<TData>> = undefined,
+  TOnSubmitAsync extends
+    | undefined
+    | FormAsyncValidateOrFn<Type.Static<TData>> = undefined,
+  TOnDynamic extends
+    | undefined
+    | FormValidateOrFn<Type.Static<TData>> = undefined,
+  TOnDynamicAsync extends
+    | undefined
+    | FormAsyncValidateOrFn<Type.Static<TData>> = undefined,
+  TOnServer extends
+    | undefined
+    | FormAsyncValidateOrFn<Type.Static<TData>> = undefined,
+  TSubmitMeta = undefined,
+> = {
   fieldMeta: FieldMeta;
-  form: any;
+  form: UseFormHookReturn<
+    TData,
+    TOnMount,
+    TOnChange,
+    TOnChangeAsync,
+    TOnBlur,
+    TOnBlurAsync,
+    TOnSubmit,
+    TOnSubmitAsync,
+    TOnDynamic,
+    TOnDynamicAsync,
+    TOnServer,
+    TSubmitMeta
+  >;
   adapter: SchemaAdapter;
   registry?: FieldRegistry;
-}
+};
 
-export const AutoFormField: React.FC<AutoFormFieldProps> = ({
+export function AutoFormField<
+  TData extends Type.TObject = Type.TObject,
+  TOnMount extends undefined | FormValidateOrFn<Type.Static<TData>> = undefined,
+  TOnChange extends
+    | undefined
+    | FormValidateOrFn<Type.Static<TData>> = undefined,
+  TOnChangeAsync extends
+    | undefined
+    | FormAsyncValidateOrFn<Type.Static<TData>> = undefined,
+  TOnBlur extends undefined | FormValidateOrFn<Type.Static<TData>> = undefined,
+  TOnBlurAsync extends
+    | undefined
+    | FormAsyncValidateOrFn<Type.Static<TData>> = undefined,
+  TOnSubmit extends
+    | undefined
+    | FormValidateOrFn<Type.Static<TData>> = undefined,
+  TOnSubmitAsync extends
+    | undefined
+    | FormAsyncValidateOrFn<Type.Static<TData>> = undefined,
+  TOnDynamic extends
+    | undefined
+    | FormValidateOrFn<Type.Static<TData>> = undefined,
+  TOnDynamicAsync extends
+    | undefined
+    | FormAsyncValidateOrFn<Type.Static<TData>> = undefined,
+  TOnServer extends
+    | undefined
+    | FormAsyncValidateOrFn<Type.Static<TData>> = undefined,
+  TSubmitMeta = undefined,
+>({
   fieldMeta,
   form,
   adapter,
   registry = defaultRegistry,
-}) => {
+}: AutoFormFieldProps<
+  TData,
+  TOnMount,
+  TOnChange,
+  TOnChangeAsync,
+  TOnBlur,
+  TOnBlurAsync,
+  TOnSubmit,
+  TOnSubmitAsync,
+  TOnDynamic,
+  TOnDynamicAsync,
+  TOnServer,
+  TSubmitMeta
+>) {
   const { path, label, description, uiHidden, resolvedSchema, placeholder } =
     fieldMeta;
 
@@ -73,4 +160,4 @@ export const AutoFormField: React.FC<AutoFormFieldProps> = ({
       )}
     </form.Field>
   );
-};
+}
