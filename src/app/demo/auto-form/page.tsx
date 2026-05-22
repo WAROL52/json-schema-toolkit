@@ -142,6 +142,16 @@ const zodSchema = z.object({
   email: z.string().email("Email invalide"),
   age: z.number().min(18, "Vous devez être majeur"),
   subscribeNewsletter: z.boolean().optional(),
+  options: z.object({
+    theme: z.enum(["dark", "light", "system"]).default("system"),
+    notifications: z.boolean().default(true),
+    preferences: z
+      .object({
+        receiveEmails: z.boolean().default(true),
+        darkModeIntensity: z.number().min(0).max(100).default(50),
+      })
+      .optional(),
+  }),
 });
 
 const zodAdapterSchema = zodAdapter.toJsonSchema(zodSchema);
