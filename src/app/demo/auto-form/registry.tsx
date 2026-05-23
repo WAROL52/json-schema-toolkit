@@ -1,0 +1,143 @@
+"use client";
+
+import { FieldRegistry } from "@/lib/json-schema-toolkit/registry/field-registry";
+import { setupStandardRegistry } from "@/lib/json-schema-toolkit/registry/standard-registry";
+import { Button } from "@/components/ui/button";
+import z from "zod";
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
+import { FieldComponentProps } from "@/lib/json-schema-toolkit/registry";
+import { ReactNode } from "react";
+
+// 1. Définition du registre UI personnalisé pour la démo avec styles Tailwind simples
+export const myAutoFormRegistry = new FieldRegistry();
+
+function createFieldComponent<T = string>(
+  renderFn: (props: FieldComponentProps<T>) => ReactNode,
+) {
+  return function FieldComponent(props: FieldComponentProps<T>) {
+    const { field, error, id, label, className } = props;
+    const invalid = !!error;
+    const fieldProps = {
+      "data-invalid": invalid,
+      "aria-invalid": invalid,
+    };
+    return (
+      <Field
+        {...fieldProps}
+        className={cn("gap-2 flex-wrap", className)}
+        orientation={"horizontal"}
+      >
+        <FieldLabel htmlFor={id} {...fieldProps}>
+          {label || field.label || field.name}({field.type}.{field.format}.
+          {field.uiWidget})
+        </FieldLabel>
+        {renderFn(props)}
+        <div className="basis-full">
+          {error ? <FieldError>{error}</FieldError> : null}
+          {field.description && (
+            <FieldDescription className=" text-xs">
+              {field.description}
+            </FieldDescription>
+          )}
+        </div>
+        <div className="p-4 bg-primary/10 text-primary border border-primary/20 rounded-md text-sm">
+          <pre>{JSON.stringify(field, null, 2)}</pre>
+        </div>
+      </Field>
+    );
+  };
+}
+
+const formatMap: Map<string, string> = new Map([
+  ["text", "text"],
+  ["password", "password"],
+  ["email", "email"],
+  ["date", "date"],
+  ["date-time", "datetime-local"],
+]);
+
+setupStandardRegistry(myAutoFormRegistry, {
+  Input: createFieldComponent(({ field, ...fieldState }) => {
+    const invalid = !!fieldState.error;
+    const fieldProps = {
+      "data-invalid": invalid,
+      "aria-invalid": invalid,
+    };
+    return (
+      <Input
+        id={fieldState.id}
+        type={formatMap.get(field.format || "text") || "text"}
+        name={field.name}
+        value={fieldState.value ? String(fieldState.value) : ""}
+        onChange={(e) => fieldState.onChange(e.target.value)}
+        disabled={fieldState.disabled}
+        placeholder={fieldState.placeholder}
+        {...fieldProps}
+      />
+    );
+  }),
+  Textarea: createFieldComponent(({ field, ...fieldState }) => {
+    const invalid = !!fieldState.error;
+    const fieldProps = {
+      "data-invalid": invalid,
+      "aria-invalid": invalid,
+    };
+    return (
+      <Input
+        id={fieldState.id}
+        type={"color"}
+        name={field.name}
+        value={fieldState.value ? String(fieldState.value) : ""}
+        onChange={(e) => fieldState.onChange(e.target.value)}
+        disabled={fieldState.disabled}
+        placeholder={fieldState.placeholder}
+        {...fieldProps}
+      />
+    );
+  }),
+  Checkbox: createFieldComponent(({ field, ...fieldState }) => {
+    const invalid = !!fieldState.error;
+    const fieldProps = {
+      "data-invalid": invalid,
+      "aria-invalid": invalid,
+    };
+    return (
+      <Input
+        id={fieldState.id}
+        type={"checkbox"}
+        name={field.name}
+        value={fieldState.value ? String(fieldState.value) : ""}
+        onChange={(e) => fieldState.onChange(e.target.checked)}
+        disabled={fieldState.disabled}
+        placeholder={fieldState.placeholder}
+        {...fieldProps}
+      />
+    );
+  }),
+  NumberInput: createFieldComponent(({ field, ...fieldState }) => {
+    const invalid = !!fieldState.error;
+    const fieldProps = {
+      "data-invalid": invalid,
+      "aria-invalid": invalid,
+    };
+    return (
+      <Input
+        id={fieldState.id}
+        type={"number"}
+        name={field.name}
+        value={fieldState.value}
+        onChange={(e) => fieldState.onChange(e.target.valueAsNumber || 0)}
+        disabled={fieldState.disabled}
+        placeholder={fieldState.placeholder}
+        {...fieldProps}
+      />
+    );
+  }),
+});

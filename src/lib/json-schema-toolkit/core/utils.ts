@@ -208,7 +208,7 @@ export function getUiOptions(schema: JsonSchema): UiOptions {
 		hidden: schema["x-ui-hidden"] as boolean | undefined,
 		readonly: schema["x-ui-readonly"] as boolean | undefined,
 		order: schema["x-ui-order"] as number | undefined,
-		placeholder: schema["x-ui-placeholder"]
+		placeholder: schema["placeholder"]
 	};
 }
 

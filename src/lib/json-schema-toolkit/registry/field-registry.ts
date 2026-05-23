@@ -5,64 +5,65 @@ import type { FieldMeta } from "../core/types";
 import type { FieldComponent, RegistryEntry, RegistrySelector } from "./types";
 
 export class FieldRegistry {
-  private entries: RegistryEntry[] = [];
-  private fallbackComponent: FieldComponent | null = null;
+	private entries: RegistryEntry[] = [];
+	private db: Map<string, RegistryEntry> = new Map();
+	private fallbackComponent: FieldComponent | null = null;
 
-  /**
-   * Enregistre un composant pour un sélecteur donné.
-   */
-  register(
-    selector: RegistrySelector,
-    component: FieldComponent,
-    priority = 0,
-  ): void {
-    this.entries.push({ selector, component, priority });
-    // Trier par priorité décroissante
-    this.entries.sort((a, b) => b.priority - a.priority);
-  }
+	/**
+	 * Enregistre un composant pour un sélecteur donné.
+	 */
+	register<T extends FieldComponent>(
+		selector: RegistrySelector,
+		component: T,
+		priority = 0,
+	): void {
+		this.entries.push({ selector, component, priority });
+		// Trier par priorité décroissante
+		this.entries.sort((a, b) => b.priority - a.priority);
+		const key = JSON.stringify([selector.type, selector.format, selector.widget])
+		this.db.set(key, { selector, component, priority })
+	}
 
-  /**
-   * Définit le composant par défaut si aucun match n'est trouvé.
-   */
-  setFallback(component: FieldComponent): void {
-    this.fallbackComponent = component;
-  }
+	/**
+	 * Définit le composant par défaut si aucun match n'est trouvé.
+	 */
+	setFallback(component: FieldComponent): void {
+		this.fallbackComponent = component;
+	}
 
-  /**
-   * Trouve le composant le plus approprié pour un champ donné.
-   */
-  resolve(field: FieldMeta): FieldComponent {
-    const { type, format, uiWidget: widget } = field;
+	static selectorKeys(selector: RegistrySelector) {
+		return [
+			JSON.stringify([selector.type, selector.format, selector.widget])
+		]
+	}
 
-    for (const entry of this.entries) {
-      const { selector } = entry;
+	/**
+	 * Trouve le composant le plus approprié pour un champ donné.
+	 */
+	resolve(field: FieldMeta): FieldComponent {
+		const { type, format, uiWidget: widget } = field;
 
-      // Un sélecteur vide ne match rien de spécifique
-      if (!selector.type && !selector.format && !selector.widget) continue;
+		const keys = FieldRegistry.selectorKeys({ type, format, widget })
 
-      let matches = true;
+		for (const key of keys) {
+			const entry = this.db.get(key)
+			if (entry) return entry.component;
+		}
 
-      if (selector.widget && selector.widget !== widget) matches = false;
-      if (selector.format && selector.format !== format) matches = false;
-      if (selector.type && selector.type !== type) matches = false;
+		if (this.fallbackComponent) return this.fallbackComponent;
 
-      if (matches) return entry.component;
-    }
+		throw new Error(
+			`Aucun composant enregistré pour le champ "${field.path}" (${type}:${format ?? "none"})`,
+		);
+	}
 
-    if (this.fallbackComponent) return this.fallbackComponent;
-
-    throw new Error(
-      `Aucun composant enregistré pour le champ "${field.path}" (${type}:${format ?? "none"})`,
-    );
-  }
-
-  /**
-   * Vide le registre.
-   */
-  clear(): void {
-    this.entries = [];
-    this.fallbackComponent = null;
-  }
+	/**
+	 * Vide le registre.
+	 */
+	clear(): void {
+		this.entries = [];
+		this.fallbackComponent = null;
+	}
 }
 
 /**

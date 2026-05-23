@@ -7,7 +7,7 @@ import {
   useForm,
 } from "@tanstack/react-form";
 import Type from "typebox";
-import { UseFormHookOption, UseFormHookReturn } from "./types";
+import { TObject, UseFormHookOption, UseFormHookReturn } from "./types";
 import { Component, useMemo } from "react";
 import {
   FieldMeta,
@@ -18,7 +18,7 @@ import {
 import { cn } from "@/lib/utils";
 
 export type AutoFormBuilderChildrenProps<
-  TData extends Type.TObject,
+  TData extends TObject,
   TOnMount extends undefined | FormValidateOrFn<Type.Static<TData>> = undefined,
   TOnChange extends
     | undefined
@@ -66,7 +66,7 @@ export type AutoFormBuilderChildrenProps<
 };
 
 export type AutoFormBuilderProps<
-  TData extends Type.TObject,
+  TData extends TObject,
   TOnMount extends undefined | FormValidateOrFn<Type.Static<TData>> = undefined,
   TOnChange extends
     | undefined
@@ -129,7 +129,7 @@ export type AutoFormBuilderProps<
 };
 
 export function AutoFormBuilder<
-  TData extends Type.TObject,
+  TData extends TObject,
   TOnMount extends undefined | FormValidateOrFn<Type.Static<TData>> = undefined,
   TOnChange extends
     | undefined

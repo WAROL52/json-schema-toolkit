@@ -3,30 +3,32 @@
 // Interface commune pour tous les validateurs (Zod, Valibot, TypeBox).
 // =============================================================================
 
+import { TObject } from "../components";
 import type { ValidationResult } from "../core";
+import { zodAdapter } from "./zod";
 
 /**
  * Interface que chaque adapter (zod, valibot, typebox) doit implémenter.
  * N = Type du schéma natif (ex: ZodSchema, GenericSchema...)
  */
-export interface SchemaAdapter<N = unknown> {
-  /** Nom de l'adapter (ex: "zod", "valibot") */
-  readonly name: string;
+export interface SchemaAdapter<N = any> {
+	/** Nom de l'adapter (ex: "zod", "valibot") */
+	readonly name: string;
 
-  /**
-   * Convertit un JSON Schema brut en schéma natif du validateur.
-   */
-  fromJsonSchema: (schema: object) => N;
+	/**
+	 * Convertit un JSON Schema brut en schéma natif du validateur.
+	 */
+	fromJsonSchema: (schema: TObject) => N;
 
-  /**
-   * Convertit un schéma natif du validateur en JSON Schema brut.
-   */
-  toJsonSchema: (nativeSchema: N) => object;
+	/**
+	 * Convertit un schéma natif du validateur en JSON Schema brut.
+	 */
+	toJsonSchema: (nativeSchema: N) => TObject;
 
-  /**
-   * Valide des données contre un schéma natif et retourne un résultat normalisé.
-   */
-  validate: (nativeSchema: N, data: unknown) => ValidationResult;
+	/**
+	 * Valide des données contre un schéma natif et retourne un résultat normalisé.
+	 */
+	validate: (nativeSchema: N, data: unknown) => ValidationResult;
 }
 
 /**
@@ -38,3 +40,4 @@ export { typeboxAdapter } from "./typebox";
 export { valibotAdapter } from "./valibot";
 // Adapters
 export { zodAdapter } from "./zod";
+export const defaultSchemaAdapter: SchemaAdapter = zodAdapter

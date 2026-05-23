@@ -8,7 +8,14 @@ import type { FieldRegistry } from "../../registry";
 import Type from "typebox";
 import type { FormAsyncValidateOrFn, FormOptions, FormValidateOrFn, ReactFormExtendedApi, useForm } from "@tanstack/react-form";
 
-export interface AutoFormProps<TData extends Type.TObject,
+export type TObject = Omit<Type.TObject, "required"> & {
+	title?: string
+	description?: string
+	required?: string[]
+}
+
+
+export interface AutoFormProps<TData extends TObject,
 	TOnMount extends undefined | FormValidateOrFn<Type.Static<TData>> = undefined,
 	TOnChange extends undefined | FormValidateOrFn<Type.Static<TData>> = undefined,
 	TOnChangeAsync extends undefined | FormAsyncValidateOrFn<Type.Static<TData>> = undefined,
@@ -36,7 +43,7 @@ export interface AutoFormProps<TData extends Type.TObject,
 	/** Schéma JSON brut. */
 	schema: TData;
 	/** Adaptateur pour la validation et conversion (Zod, Valibot...). */
-	adapter: SchemaAdapter;
+	adapter?: SchemaAdapter<any>;
 	/** Registre des composants UI. */
 	registry?: FieldRegistry;
 	/** Classes CSS additionnelles pour le formulaire. */
@@ -45,7 +52,7 @@ export interface AutoFormProps<TData extends Type.TObject,
 	children?: ReactNode;
 }
 
-export type UseFormHookOption<TData extends Type.TObject = Type.TObject,
+export type UseFormHookOption<TData extends TObject = TObject,
 	TOnMount extends undefined | FormValidateOrFn<Type.Static<TData>> = undefined,
 	TOnChange extends undefined | FormValidateOrFn<Type.Static<TData>> = undefined,
 	TOnChangeAsync extends undefined | FormAsyncValidateOrFn<Type.Static<TData>> = undefined,
@@ -72,7 +79,7 @@ export type UseFormHookOption<TData extends Type.TObject = Type.TObject,
 		TOnServer,
 		TSubmitMeta
 	>
-export type UseFormHookReturn<TData extends Type.TObject = Type.TObject,
+export type UseFormHookReturn<TData extends TObject = TObject,
 	TOnMount extends undefined | FormValidateOrFn<Type.Static<TData>> = undefined,
 	TOnChange extends undefined | FormValidateOrFn<Type.Static<TData>> = undefined,
 	TOnChangeAsync extends undefined | FormAsyncValidateOrFn<Type.Static<TData>> = undefined,
@@ -100,7 +107,7 @@ export type UseFormHookReturn<TData extends Type.TObject = Type.TObject,
 		TSubmitMeta
 	>
 
-export type UseFormHook<TData extends Type.TObject = Type.TObject,
+export type UseFormHook<TData extends TObject = TObject,
 	TOnMount extends undefined | FormValidateOrFn<Type.Static<TData>> = undefined,
 	TOnChange extends undefined | FormValidateOrFn<Type.Static<TData>> = undefined,
 	TOnChangeAsync extends undefined | FormAsyncValidateOrFn<Type.Static<TData>> = undefined,

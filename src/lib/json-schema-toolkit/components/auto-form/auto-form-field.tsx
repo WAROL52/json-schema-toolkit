@@ -5,12 +5,18 @@ import type React from "react";
 import type { SchemaAdapter } from "../../adapters";
 import type { FieldMeta } from "../../core/types";
 import { defaultRegistry, type FieldRegistry } from "../../registry";
-import { UseFormHookReturn } from "./types";
-import Type, { TObject } from "typebox";
+import { TObject, UseFormHookReturn } from "./types";
+import Type from "typebox";
 import { FormAsyncValidateOrFn, FormValidateOrFn } from "@tanstack/react-form";
+import {
+  FieldDescription,
+  FieldGroup,
+  FieldLegend,
+  FieldSet,
+} from "@/components/ui/field";
 
 export type AutoFormFieldProps<
-  TData extends Type.TObject = Type.TObject,
+  TData extends TObject = TObject,
   TOnMount extends undefined | FormValidateOrFn<Type.Static<TData>> = undefined,
   TOnChange extends
     | undefined
@@ -59,7 +65,7 @@ export type AutoFormFieldProps<
 };
 
 export function AutoFormField<
-  TData extends Type.TObject = Type.TObject,
+  TData extends TObject = TObject,
   TOnMount extends undefined | FormValidateOrFn<Type.Static<TData>> = undefined,
   TOnChange extends
     | undefined
@@ -114,18 +120,21 @@ export function AutoFormField<
   // Si c'est un objet, on rend les enfants récursivement
   if (fieldMeta.kind === "object" && fieldMeta.children) {
     return (
-      <div className="space-y-4 border-l pl-4 my-4">
-        {label && <h3 className="text-sm font-semibold">{label}</h3>}
-        {fieldMeta.children.map((child) => (
-          <AutoFormField
-            key={child.path}
-            fieldMeta={child}
-            form={form}
-            adapter={adapter}
-            registry={registry}
-          />
-        ))}
-      </div>
+      <FieldSet className="border-l pl-4">
+        {label && <FieldLegend className="mb-2">{label}</FieldLegend>}
+        {description && <FieldDescription>{description}</FieldDescription>}
+        <FieldGroup>
+          {fieldMeta.children.map((child) => (
+            <AutoFormField
+              key={child.path}
+              fieldMeta={child}
+              form={form}
+              adapter={adapter}
+              registry={registry}
+            />
+          ))}
+        </FieldGroup>
+      </FieldSet>
     );
   }
 
@@ -144,19 +153,18 @@ export function AutoFormField<
       }}
     >
       {(field: any) => (
-        <div className="flex flex-col space-y-1.5 mb-4">
-          <Component
-            field={fieldMeta}
-            id={path}
-            value={field.state.value}
-            onChange={(val: unknown) => field.handleChange(val)}
-            error={field.state.meta.errors?.[0]?.toString()}
-            disabled={fieldMeta.uiReadonly}
-            className={fieldMeta.uiReadonly ? "opacity-50" : ""}
-            label={label}
-            placeholder={placeholder}
-          />
-        </div>
+        <Component
+          field={fieldMeta}
+          id={path}
+          key={path}
+          value={field.state.value}
+          onChange={(val: unknown) => field.handleChange(val)}
+          error={field.state.meta.errors?.[0]?.toString()}
+          disabled={fieldMeta.uiReadonly}
+          className={fieldMeta.uiReadonly ? "opacity-50" : ""}
+          label={label}
+          placeholder={placeholder}
+        />
       )}
     </form.Field>
   );

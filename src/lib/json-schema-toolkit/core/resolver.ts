@@ -188,30 +188,7 @@ export function mergeAllOf(schemas: JsonSchema[]): JsonSchema {
 		}
 
 		// Scalaires : type, title, description, format, etc.
-		for (const key of [
-			"type",
-			"title",
-			"description",
-			"format",
-			"default",
-			"minimum",
-			"maximum",
-			"minLength",
-			"maxLength",
-			"pattern",
-			"minItems",
-			"maxItems",
-			"uniqueItems",
-			"enum",
-			"const",
-			"x-ui-widget",
-			"x-ui-label",
-			"x-ui-description",
-			"x-ui-placeholder",
-			"x-ui-order",
-			"x-ui-hidden",
-			"x-ui-readonly",
-		] as const) {
+		for (const key of Object.keys(schema) as const) {
 			if (schema[key] !== undefined && merged[key] === undefined) {
 				(merged as Record<string, unknown>)[key] = schema[key];
 			}

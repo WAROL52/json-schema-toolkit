@@ -3,13 +3,20 @@
 // =============================================================================
 
 import { AutoFormField } from "./auto-form-field";
-import type { AutoFormProps, UseFormHookReturn } from "./types";
+import type { AutoFormProps, TObject, UseFormHookReturn } from "./types";
 import Type from "typebox";
 import { AutoFormBuilder } from "./auto-form-builder";
 import { FormAsyncValidateOrFn, FormValidateOrFn } from "@tanstack/react-form";
+import {
+  FieldDescription,
+  FieldGroup,
+  FieldLegend,
+  FieldSet,
+} from "@/components/ui/field";
+import { defaultSchemaAdapter } from "../../adapters";
 
 export function AutoForm<
-  T extends Type.TObject,
+  T extends TObject,
   TOnMount extends undefined | FormValidateOrFn<Type.Static<T>> = undefined,
   TOnChange extends undefined | FormValidateOrFn<Type.Static<T>> = undefined,
   TOnChangeAsync extends
@@ -33,7 +40,7 @@ export function AutoForm<
   TSubmitMeta = undefined,
 >({
   schema,
-  adapter,
+  adapter = defaultSchemaAdapter,
   registry,
   defaultValues,
   onSubmit,
@@ -93,30 +100,38 @@ export function AutoForm<
               form.handleSubmit();
             }}
           >
-            <div className="space-y-4">
-              {fields.map((field) => (
-                <AutoFormField<
-                  T,
-                  TOnMount,
-                  TOnChange,
-                  TOnChangeAsync,
-                  TOnBlur,
-                  TOnBlurAsync,
-                  TOnSubmit,
-                  TOnSubmitAsync,
-                  TOnDynamic,
-                  TOnDynamicAsync,
-                  TOnServer,
-                  TSubmitMeta
-                >
-                  key={field.path}
-                  fieldMeta={field}
-                  form={form}
-                  adapter={adapter}
-                  registry={registry}
-                />
-              ))}
-            </div>
+            <FieldSet>
+              {schema.title && (
+                <FieldLegend className="mb-2">{schema.title}</FieldLegend>
+              )}
+              {schema.description && (
+                <FieldDescription>{schema.description}</FieldDescription>
+              )}
+              <FieldGroup>
+                {fields.map((field) => (
+                  <AutoFormField<
+                    T,
+                    TOnMount,
+                    TOnChange,
+                    TOnChangeAsync,
+                    TOnBlur,
+                    TOnBlurAsync,
+                    TOnSubmit,
+                    TOnSubmitAsync,
+                    TOnDynamic,
+                    TOnDynamicAsync,
+                    TOnServer,
+                    TSubmitMeta
+                  >
+                    key={field.path}
+                    fieldMeta={field}
+                    form={form}
+                    adapter={adapter}
+                    registry={registry}
+                  />
+                ))}
+              </FieldGroup>
+            </FieldSet>
             {renderSubmit()}
           </form>
         );
