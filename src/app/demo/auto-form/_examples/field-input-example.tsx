@@ -11,12 +11,12 @@ const schema = Type.Object(
     username: Type.String({
       title: "Username",
       description: "Choose a unique username for your account.",
-      placeholder: "Max Leiter",
       minLength: 3,
       maxLength: 50,
-      "x-ui-widget": "test6",
       "auto-form": {
-        icon: "user",
+        variant: "test",
+        placeholder: "Max Leiter",
+        icon: "users",
       },
     }),
     password: Type.String({

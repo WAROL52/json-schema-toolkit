@@ -1,4 +1,13 @@
 "use client";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+  InputGroupText,
+  InputGroupTextarea,
+} from "@/components/ui/input-group";
+import { DynamicIcon } from "lucide-react/dynamic";
 
 import { FieldRegistry } from "@/lib/json-schema-toolkit/registry/field-registry";
 import { setupStandardRegistry } from "@/lib/json-schema-toolkit/registry/standard-registry";
@@ -14,6 +23,7 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { FieldComponentProps } from "@/lib/json-schema-toolkit/registry";
 import { ReactNode } from "react";
+import { SearchIcon } from "lucide-react";
 
 // 1. Définition du registre UI personnalisé pour la démo avec styles Tailwind simples
 export const myAutoFormRegistry = new FieldRegistry();
@@ -28,6 +38,8 @@ function createFieldComponent<T = string>(
       "data-invalid": invalid,
       "aria-invalid": invalid,
     };
+    const autoFormMeta: Partial<Record<string, string>> =
+      field.resolvedSchema["auto-form"] || {};
     return (
       <Field
         {...fieldProps}
@@ -38,7 +50,16 @@ function createFieldComponent<T = string>(
           {label || field.label || field.name}({field.type}.{field.format}.
           {field.uiWidget})
         </FieldLabel>
-        {renderFn(props)}
+        <InputGroup>
+          {renderFn(props)}
+          {autoFormMeta["icon"] && (
+            <InputGroupAddon
+              align={autoFormMeta["icon-align"] as "inline-start"}
+            >
+              <DynamicIcon name={autoFormMeta["icon"] as "code"} />
+            </InputGroupAddon>
+          )}
+        </InputGroup>
         <div className="basis-full">
           {error ? <FieldError>{error}</FieldError> : null}
           {field.description && (
@@ -71,7 +92,7 @@ setupStandardRegistry(myAutoFormRegistry, {
       "aria-invalid": invalid,
     };
     return (
-      <Input
+      <InputGroupInput
         id={fieldState.id}
         type={formatMap.get(field.format || "text") || "text"}
         name={field.name}
@@ -79,6 +100,7 @@ setupStandardRegistry(myAutoFormRegistry, {
         onChange={(e) => fieldState.onChange(e.target.value)}
         disabled={fieldState.disabled}
         placeholder={fieldState.placeholder}
+        autoComplete="off"
         {...fieldProps}
       />
     );
