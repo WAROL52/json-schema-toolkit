@@ -14,6 +14,10 @@ const schema = Type.Object(
       placeholder: "Max Leiter",
       minLength: 3,
       maxLength: 50,
+      "x-ui-widget": "test6",
+      "auto-form": {
+        icon: "user",
+      },
     }),
     password: Type.String({
       title: "Password",

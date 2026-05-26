@@ -47,7 +47,7 @@ function createFieldComponent<T = string>(
             </FieldDescription>
           )}
         </div>
-        <div className="p-4 bg-primary/10 text-primary border border-primary/20 rounded-md text-sm">
+        <div className="p-4 bg-primary/10 text-primary border border-primary/20 rounded-md text-sm w-full overflow-x-auto">
           <pre>{JSON.stringify(field, null, 2)}</pre>
         </div>
       </Field>
